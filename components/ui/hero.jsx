@@ -843,6 +843,7 @@ const HeroSection = ({ onOpenModal }) => {
                     src={service.img}
                     alt={service.alt}
                     fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 180px"
                     className="object-contain p-4"
                   />
                 </div>

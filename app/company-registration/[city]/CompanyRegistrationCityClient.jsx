@@ -244,9 +244,12 @@ export default function CompanyRegistrationCityClient({ city }) {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                Register your <strong>Private Limited Company, OPC or LLP</strong> in {city.name} in just{" "}
-                <span className="text-orange-400 font-bold">{city.timeline}</span>. 100% online MCA filing, DSC, DIN,
-                SPICe+, PAN/TAN &amp; Bank Account with zero office visits. Supervised by experienced CA/CS professionals.
+                {city.heroLead || (
+                  <>
+                    Register your <strong>Private Limited Company, OPC or LLP</strong> in {city.name} in just{" "}
+                    <span className="text-orange-400 font-bold">{city.timeline}</span> with online MCA SPICe+ filing.
+                  </>
+                )}
               </p>
 
               {/* Highlights Chips */}
@@ -559,6 +562,70 @@ export default function CompanyRegistrationCityClient({ city }) {
         </section>
       )}
 
+      {/* ── CITY-SPECIFIC ENTITY PLAYBOOK & POST-INCORP ROADMAP ── */}
+      {(city.localPlaybook || city.postIncorpRoadmap) && (
+        <section className="py-16 bg-slate-50 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+            {city.localPlaybook && (
+              <div>
+                <div className="max-w-3xl mb-8 space-y-2">
+                  <span className="text-xs font-extrabold text-orange-600 uppercase tracking-widest bg-orange-100/60 px-3 py-1 rounded-full">
+                    {city.name} Business Playbook
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    Recommended Company Structure by Sector in {city.name}
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {city.localPlaybook.map((item, idx) => (
+                    <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+                      <div className="space-y-2">
+                        <span className="inline-block text-[11px] font-bold text-orange-700 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200">
+                          {item.recommendation}
+                        </span>
+                        <h3 className="text-sm font-black text-slate-900">{item.segment}</h3>
+                        <p className="text-xs text-slate-600 leading-relaxed">{item.rationale}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openLeadModal(item.recommendation)}
+                        className="mt-4 text-left text-xs font-bold text-orange-600 hover:text-orange-700 cursor-pointer"
+                      >
+                        Get {city.name} Quote →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {city.postIncorpRoadmap && (
+              <div>
+                <div className="max-w-3xl mb-6 space-y-2">
+                  <span className="text-xs font-extrabold text-slate-600 uppercase tracking-widest bg-slate-200/70 px-3 py-1 rounded-full">
+                    {city.state} Post-Incorporation Setup
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                    Next Steps After Getting Your {city.name} COI
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {city.postIncorpRoadmap.map((step, idx) => (
+                    <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
+                      <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                        Portal: {step.portal}
+                      </div>
+                      <h3 className="text-sm font-black text-slate-900">{step.stepTitle}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed">{step.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* ── 4 TYPES OF COMPANY STRUCTURES ── */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -753,32 +820,32 @@ export default function CompanyRegistrationCityClient({ city }) {
               {
                 step: "01",
                 title: "Name Availability & RUN Approval",
-                desc: `We check the MCA database and Trade Marks registry to ensure your desired company name is 100% unique and compliant with ${city.name} ROC guidelines.`,
+                desc: `MCA and Trade Marks registry name check aligned with ${city.roc.name} rules.`,
               },
               {
                 step: "02",
                 title: "Digital Signature Certificates (DSC)",
-                desc: "Class-3 Digital Signatures with encrypted USB tokens or paperless e-sign are issued for all proposed directors.",
+                desc: "Paperless Class-3 Digital Signatures issued for all proposed directors.",
               },
               {
                 step: "03",
                 title: "SPICe+ Part A & Part B Filing",
-                desc: "We prepare and submit the integrated SPICe+ web form on MCA v3 including DIN allocation, EPFO, ESIC, Professional Tax, and bank integration.",
+                desc: "Integrated MCA v3 SPICe+ filing with DIN, EPFO, ESIC, and tax integration.",
               },
               {
                 step: "04",
                 title: "Drafting e-MOA & e-AOA",
-                desc: "Our corporate lawyers draft customized Memorandum of Association (MOA) and Articles of Association (AOA) tailored to your industry objectives.",
+                desc: `Customized MOA/AOA stamped under ${city.state} stamp duty guidelines.`,
               },
               {
                 step: "05",
                 title: "Certificate of Incorporation (COI)",
-                desc: `The Registrar of Companies issues your digital Certificate of Incorporation with Corporate Identification Number (CIN), Company PAN, and TAN.`,
+                desc: `ROC issues digital COI carrying CIN, Company PAN, and Company TAN.`,
               },
               {
                 step: "06",
                 title: "Bank Account & GST Activation",
-                desc: `Priority corporate current account opening with zero balance assistance, Haryana/UP/State GSTIN, and MSME Udyam registration in ${city.name}.`,
+                desc: `Corporate current account setup, ${city.state} GSTIN, and MSME Udyam registration in ${city.name}.`,
               },
             ].map((s, i) => (
               <div
@@ -924,43 +991,40 @@ export default function CompanyRegistrationCityClient({ city }) {
               </button>
             </div>
 
-            {activeTab === "directors" ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { title: "PAN Card", desc: "Mandatory for all Indian directors & shareholders" },
-                  { title: "Identity Proof", desc: "Aadhaar Card, Passport, or Voter ID" },
-                  { title: "Address Proof", desc: "Bank Statement, Electricity, or Mobile bill (< 2 months old)" },
-                  { title: "Passport Photograph", desc: "Clear digital color photograph for DSC" },
-                  { title: "Valid Email & Mobile", desc: "Required for Aadhaar OTP & MCA verification" },
-                  { title: "Specimen Signature", desc: "Signed on a blank white sheet" },
-                ].map((doc, i) => (
-                  <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{doc.title}</h4>
-                      <p className="text-[11px] text-slate-300">{doc.desc}</p>
-                    </div>
+            <div className={activeTab === "directors" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "hidden"}>
+              {[
+                { title: "PAN Card", desc: "Mandatory for all Indian directors & shareholders" },
+                { title: "Identity Proof", desc: "Aadhaar Card, Passport, or Voter ID" },
+                { title: "Address Proof", desc: "Bank Statement, Electricity, or Mobile bill (< 2 months old)" },
+                { title: "Passport Photograph", desc: "Clear digital color photograph for DSC" },
+                { title: "Valid Email & Mobile", desc: "Required for Aadhaar OTP & MCA verification" },
+                { title: "Specimen Signature", desc: "Signed on a blank white sheet" },
+              ].map((doc, i) => (
+                <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
+                  <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="text-xs font-bold text-white">{doc.title}</h4>
+                    <p className="text-[11px] text-slate-300">{doc.desc}</p>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { title: "Electricity / Water Bill", desc: "Latest utility bill of the premises (< 2 months old)" },
-                  { title: "NOC from Property Owner", desc: "No Objection Certificate from the landlord/owner" },
-                  { title: "Rent Agreement / Ownership Deed", desc: "Commercial or residential rent agreement" },
-                  { title: "Virtual Office Address (Optional)", desc: `Accepted in ${city.name} if proper NOC & agreement is provided` },
-                ].map((doc, i) => (
-                  <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{doc.title}</h4>
-                      <p className="text-[11px] text-slate-300">{doc.desc}</p>
-                    </div>
+                </div>
+              ))}
+            </div>
+            <div className={activeTab === "office" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "hidden"}>
+              {[
+                { title: "Electricity / Water Bill", desc: "Latest utility bill of the premises (< 2 months old)" },
+                { title: "NOC from Property Owner", desc: "No Objection Certificate from the landlord/owner" },
+                { title: "Rent Agreement / Ownership Deed", desc: "Commercial or residential rent agreement" },
+                { title: "Virtual Office Address (Optional)", desc: `Accepted in ${city.name} if proper NOC & agreement is provided` },
+              ].map((doc, i) => (
+                <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
+                  <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="text-xs font-bold text-white">{doc.title}</h4>
+                    <p className="text-[11px] text-slate-300">{doc.desc}</p>
                   </div>
-                ))}
-              </div>
-            )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -1165,11 +1229,15 @@ export default function CompanyRegistrationCityClient({ city }) {
                     }`}
                   />
                 </button>
-                {openFaq === i && (
-                  <div className="px-6 pb-5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-orange-100/60">
-                    {f.a}
-                  </div>
-                )}
+                <div
+                  className={
+                    openFaq === i
+                      ? "px-6 pb-5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-orange-100/60"
+                      : "hidden"
+                  }
+                >
+                  {f.a}
+                </div>
               </div>
             ))}
           </div>
@@ -1383,9 +1451,9 @@ export default function CompanyRegistrationCityClient({ city }) {
                 </form>
               </>
             )}
-          </div>
+            </div>    
         </div>
       )}
-    </div>
+    </div>                                                                                                                                        
   );
-}
+  }

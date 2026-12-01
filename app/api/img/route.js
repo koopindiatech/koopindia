@@ -12,22 +12,39 @@ const MAX_MEM_CACHE = 300;
 // In-flight request deduplication map to prevent multiple parallel fetches/sharp ops for same URL
 const inflightRequests = new Map();
 
-// Local disk cache directory
+// Only allow trusted image origins to prevent open-proxy bandwidth abuse on Vercel Compute
+const ALLOWED_IMAGE_HOSTS = [
+  "firebasestorage.googleapis.com",
+  "storage.googleapis.com",
+  "images.unsplash.com",
+  "koopindia.com",
+  "www.koopindia.com",
+];
+
+function isAllowedImageUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      ALLOWED_IMAGE_HOSTS.includes(host) ||
+      host.endsWith(".firebasestorage.app") ||
+      host.endsWith(".koopindia.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Local temp cache directory inside ephemeral container /tmp
 let diskCacheDir = null;
 try {
-  diskCacheDir = path.join(process.cwd(), ".next", "cache", "koop-img");
+  diskCacheDir = path.join(os.tmpdir(), "koop-img");
   if (!fs.existsSync(diskCacheDir)) {
     fs.mkdirSync(diskCacheDir, { recursive: true });
   }
 } catch {
-  try {
-    diskCacheDir = path.join(os.tmpdir(), "koop-img");
-    if (!fs.existsSync(diskCacheDir)) {
-      fs.mkdirSync(diskCacheDir, { recursive: true });
-    }
-  } catch {
-    diskCacheDir = null;
-  }
+  diskCacheDir = null;
 }
 
 function getCacheKeyHash(key) {
@@ -39,7 +56,7 @@ async function processImage(url, targetWidth, targetQuality) {
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36",
     },
-    next: { revalidate: 86400 * 30 }, // 30-day fetch cache
+    cache: "no-store",
   });
 
   if (!res.ok) {
@@ -79,6 +96,22 @@ async function processImage(url, targetWidth, targetQuality) {
   }
 }
 
+function buildImageHeaders(etag, cacheStatus, contentType = null) {
+  const headers = {
+    "ETag": etag,
+    "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+    "CDN-Cache-Control": "public, s-maxage=31536000, immutable",
+    "Vercel-CDN-Cache-Control": "public, s-maxage=31536000, immutable",
+  };
+  if (contentType) {
+    headers["Content-Type"] = contentType;
+  }
+  if (cacheStatus) {
+    headers["X-Image-Cache"] = cacheStatus;
+  }
+  return headers;
+}
+
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -86,8 +119,8 @@ export async function GET(request) {
     const widthParam = searchParams.get("w");
     const qualityParam = searchParams.get("q");
 
-    if (!url || !url.startsWith("http")) {
-      return new NextResponse("Invalid URL parameter", { status: 400 });
+    if (!url || !isAllowedImageUrl(url)) {
+      return new NextResponse("Invalid or disallowed image URL", { status: 400 });
     }
 
     // Sensible defaults: 800px width (faster than 1200px) and 78 quality
@@ -102,10 +135,7 @@ export async function GET(request) {
     if (ifNoneMatch && ifNoneMatch === etag) {
       return new NextResponse(null, {
         status: 304,
-        headers: {
-          "ETag": etag,
-          "Cache-Control": "public, max-age=31536000, immutable",
-        },
+        headers: buildImageHeaders(etag, null, null),
       });
     }
 
@@ -114,12 +144,7 @@ export async function GET(request) {
       const cached = memoryCache.get(cacheKey);
       return new NextResponse(cached.buffer, {
         status: 200,
-        headers: {
-          "Content-Type": cached.contentType,
-          "Cache-Control": "public, max-age=31536000, immutable",
-          "ETag": etag,
-          "X-Image-Cache": "MEM_HIT",
-        },
+        headers: buildImageHeaders(etag, "MEM_HIT", cached.contentType),
       });
     }
 
@@ -144,12 +169,7 @@ export async function GET(request) {
 
           return new NextResponse(fileBuf, {
             status: 200,
-            headers: {
-              "Content-Type": diskContentType,
-              "Cache-Control": "public, max-age=31536000, immutable",
-              "ETag": etag,
-              "X-Image-Cache": "DISK_HIT",
-            },
+            headers: buildImageHeaders(etag, "DISK_HIT", diskContentType),
           });
         } catch {
           // Fall through to fetch if disk read fails
@@ -191,12 +211,7 @@ export async function GET(request) {
 
     return new NextResponse(buffer, {
       status: 200,
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "ETag": etag,
-        "X-Image-Cache": "MISS",
-      },
+      headers: buildImageHeaders(etag, "MISS", contentType),
     });
   } catch (err) {
     console.error("Image proxy error:", err);

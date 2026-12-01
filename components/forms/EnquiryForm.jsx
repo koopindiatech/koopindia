@@ -93,8 +93,8 @@ export default function EnquiryModal({ isOpen, onClose }) {
                 src="/koopindia-popup-image.png"
                 alt="Business Solutions"
                 fill
+                sizes="(max-width: 768px) 100vw, 480px"
                 className="object-contain" // Changed to object-contain so image is not stretched
-                priority
               />
             </div>
           </div>

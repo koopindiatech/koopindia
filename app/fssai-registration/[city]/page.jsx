@@ -110,22 +110,28 @@ export default async function FssaiRegistrationCityPage({ params }) {
       priceRange: "₹₹",
       address: {
         "@type": "PostalAddress",
-        addressLocality: city.name,
-        addressRegion: city.state,
+        addressLocality: "Delhi",
+        addressRegion: "Delhi",
         addressCountry: "IN",
       },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: city.geo.latitude,
-        longitude: city.geo.longitude,
+      areaServed: {
+        "@type": "City",
+        name: city.name,
+        containedInPlace: {
+          "@type": "State",
+          name: city.state,
+        },
       },
-      areaServed: [city.name, city.state, city.region],
     },
     areaServed: {
       "@type": "City",
       name: city.name,
+      containedInPlace: {
+        "@type": "State",
+        name: city.state,
+      },
     },
-    description: `Fast online FSSAI registration, Basic Form A, State Form B, and Central food licensing in ${city.name}, ${city.state} via FoSCoS.`,
+    description: `Online FSSAI Registration, Basic Form A, ${city.state} State Form B, and Central food licensing in ${city.name} (${city.authority.name}) via FoSCoS.`,
     offers: {
       "@type": "Offer",
       availability: "https://schema.org/InStock",

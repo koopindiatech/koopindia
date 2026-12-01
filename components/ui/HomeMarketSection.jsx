@@ -6,9 +6,7 @@ import BuyerCard from "./cards/BuyerCard";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
 
-const proxyImg = (u) =>
-  u && typeof u === "string" && u.startsWith("http") && u.includes("firebase")
-    ? `/api/img?url=${encodeURIComponent(u)}` : u;
+const proxyImg = (u) => u;
 
 const ini = (n = "") => n.split(" ").slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
 const Skeleton = ({ cls }) => <div className={`animate-pulse bg-gray-200 rounded-xl ${cls}`} />;

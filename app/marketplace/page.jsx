@@ -28,7 +28,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "https://www.koopindia.com/og-image.png",
+        url: "https://www.koopindia.com/marketplace-og.png",
         width: 1200,
         height: 630,
         alt: "Koop India B2B Marketplace India",
@@ -40,7 +40,7 @@ export const metadata = {
     title: "B2B Marketplace India — Connect Buyers, Sellers & Distributors",
     description:
       "India's leading B2B marketplace connecting manufacturers, distributors, and buyers across 38+ categories.",
-    images: ["https://www.koopindia.com/og-image.png"],
+    images: ["https://www.koopindia.com/marketplace-og.png"],
   },
 };
 

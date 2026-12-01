@@ -240,7 +240,12 @@ export default function FssaiRegistrationCityClient({ city }) {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                Get your <strong>14-digit FSSAI Food License (Basic, State or Central)</strong> in {city.name} via FoSCoS. Essential for Cloud Kitchens, Restaurants, Zomato/Swiggy Partners, Food Manufacturers &amp; Traders — <span className="text-orange-400 font-bold">100% online processing</span> with zero office visits.
+                {city.heroLead || (
+                  <>
+                    Get your <strong>14-digit FSSAI Food License (Basic, State or Central)</strong> in {city.name} via FoSCoS —{" "}
+                    <span className="text-orange-400 font-bold">100% online processing</span> with zero office visits.
+                  </>
+                )}
               </p>
 
               {/* Highlights Chips */}
@@ -544,6 +549,62 @@ export default function FssaiRegistrationCityClient({ city }) {
         </div>
       </section>
 
+      {/* ── CITY FBO SCENARIOS & FSO SCRUTINY RULES ── */}
+      {(city.localFboScenarios || city.inspectionNotes) && (
+        <section className="py-16 bg-slate-50 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+            {city.localFboScenarios && (
+              <div>
+                <div className="max-w-3xl mb-8 space-y-2">
+                  <span className="text-xs font-extrabold text-orange-600 uppercase tracking-widest bg-orange-100/60 px-3 py-1 rounded-full">
+                    {city.name} Food Sector Guide
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    Which FSSAI License Applies to Your {city.name} Food Business?
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {city.localFboScenarios.map((sc, idx) => (
+                    <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+                      <div className="space-y-2">
+                        <span className="inline-block text-[11px] font-bold text-orange-700 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200">
+                          {sc.licenseTier}
+                        </span>
+                        <h3 className="text-sm font-black text-slate-900">{sc.businessType}</h3>
+                        <p className="text-xs text-slate-600 leading-relaxed">{sc.keyRequirement}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openLeadModal(sc.licenseTier)}
+                        className="mt-4 text-left text-xs font-bold text-orange-600 hover:text-orange-700 cursor-pointer"
+                      >
+                        Check {city.name} Eligibility →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {city.inspectionNotes && (
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+                <h3 className="text-base font-black text-slate-900">
+                  {city.authority.name}: Key FSO Scrutiny Points for {city.name}
+                </h3>
+                <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {city.inspectionNotes.map((note, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                      <ShieldCheck className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* ── 3 TYPES OF FSSAI LICENSES ── */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -804,41 +865,38 @@ export default function FssaiRegistrationCityClient({ city }) {
               </button>
             </div>
 
-            {activeTab === "basic" ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { title: "PAN & Aadhaar Card", desc: "Identity & address proof of proprietor/partner" },
-                  { title: "Passport Size Photo", desc: "Clear digital photograph of the Food Business Operator" },
-                  { title: "Premises Address Proof", desc: "Electricity / Water bill (< 2 months old) or Rent Agreement" },
-                  { title: "NOC from Property Owner", desc: "Simple signed NOC if kitchen/shop is rented or family-owned" },
-                ].map((doc, i) => (
-                  <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{doc.title}</h4>
-                      <p className="text-[11px] text-slate-300">{doc.desc}</p>
-                    </div>
+            <div className={activeTab === "basic" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "hidden"}>
+              {[
+                { title: "PAN & Aadhaar Card", desc: "Identity & address proof of proprietor/partner" },
+                { title: "Passport Size Photo", desc: "Clear digital photograph of the Food Business Operator" },
+                { title: "Premises Address Proof", desc: "Electricity / Water bill (< 2 months old) or Rent Agreement" },
+                { title: "NOC from Property Owner", desc: "Simple signed NOC if kitchen/shop is rented or family-owned" },
+              ].map((doc, i) => (
+                <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
+                  <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="text-xs font-bold text-white">{doc.title}</h4>
+                    <p className="text-[11px] text-slate-300">{doc.desc}</p>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { title: "Form IX & Board Resolution", desc: "Nomination of responsible person (for Companies / LLPs)" },
-                  { title: "Layout Plan & Machinery List", desc: "Blueprint of processing unit & machinery HP specs (for Mfg)" },
-                  { title: "NABL Water Analysis Report", desc: "Chemical & bacteriological potability test from accredited lab" },
-                  { title: "Food Safety Plan & IEC / GST", desc: "FSMS declaration + DGFT IEC (if Importer/Exporter) + GST/Trade License" },
-                ].map((doc, i) => (
-                  <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
-                    <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{doc.title}</h4>
-                      <p className="text-[11px] text-slate-300">{doc.desc}</p>
-                    </div>
+                </div>
+              ))}
+            </div>
+            <div className={activeTab === "state" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "hidden"}>
+              {[
+                { title: "Form IX & Board Resolution", desc: "Nomination of responsible person (for Companies / LLPs)" },
+                { title: "Layout Plan & Machinery List", desc: "Blueprint of processing unit & machinery HP specs (for Mfg)" },
+                { title: "NABL Water Analysis Report", desc: "Chemical & bacteriological potability test from accredited lab" },
+                { title: "Food Safety Plan & IEC / GST", desc: "FSMS declaration + DGFT IEC (if Importer/Exporter) + GST/Trade License" },
+              ].map((doc, i) => (
+                <div key={i} className="flex items-start gap-3 bg-white/5 border border-white/10 p-3.5 rounded-2xl">
+                  <CheckCircle2 className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="text-xs font-bold text-white">{doc.title}</h4>
+                    <p className="text-[11px] text-slate-300">{doc.desc}</p>
                   </div>
-                ))}
-              </div>
-            )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -885,11 +943,15 @@ export default function FssaiRegistrationCityClient({ city }) {
                     }`}
                   />
                 </button>
-                {openFaq === i && (
-                  <div className="px-6 pb-5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-orange-100/60">
-                    {f.a}
-                  </div>
-                )}
+                <div
+                  className={
+                    openFaq === i
+                      ? "px-6 pb-5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-orange-100/60"
+                      : "hidden"
+                  }
+                >
+                  {f.a}
+                </div>
               </div>
             ))}
           </div>

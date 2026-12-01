@@ -144,8 +144,8 @@ const delBtn = "w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-x
 const sectionCard = "bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-5 hover:shadow-md transition-shadow duration-200";
 const fieldLabel = "block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5";
 
-// Image proxy helper to ensure images display reliably
-const getImg = (url) => (url && typeof url === "string" && url.startsWith("http") && url.includes("firebase") ? `/api/img?url=${encodeURIComponent(url)}` : url);
+// Direct URL helper for Firebase Storage CDN images
+const getImg = (url) => url;
 
 const INDIA_ZONES = [
   { zone: "North Zone", color: "blue", states: ["Jammu & Kashmir", "Himachal Pradesh", "Punjab", "Chandigarh", "Uttarakhand", "Haryana", "Delhi", "Uttar Pradesh"] },

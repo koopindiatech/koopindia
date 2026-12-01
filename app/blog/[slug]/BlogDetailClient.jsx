@@ -401,6 +401,7 @@ export default function BlogDetailClient({ initialBlog, initialRelatedBlogs = []
               alt={blog.title || "Blog cover image"}
               fill
               priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
               className="object-contain object-center transform hover:scale-[1.02] transition-transform duration-700 ease-out"
             />
           </div>

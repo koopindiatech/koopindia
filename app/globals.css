@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../.next";
+@source not "../analyze";
 @plugin "@tailwindcss/typography";
 
 body {

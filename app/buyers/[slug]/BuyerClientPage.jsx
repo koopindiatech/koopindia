@@ -10,10 +10,7 @@ import {
 import { getCurrentUser } from "../../adminpanel/lib/auth";
 import { checkSellerToBuyerAccess, KOOP_SUPPORT_PHONE } from "../../../lib/categoryAccess";
 
-const getImg = (url) =>
-  url && typeof url === "string" && url.startsWith("http") && url.includes("firebase")
-    ? `/api/img?url=${encodeURIComponent(url)}`
-    : url;
+const getImg = (url) => url;
 
 const StarRating = ({ rating }) => {
   const r = parseFloat(rating) || 0;
@@ -110,10 +107,7 @@ export default function BuyerClientPage({ initialBuyer }) {
         const snap = await getDoc(doc(db, "buyers", buyer.id));
         if (snap.exists() && !isCancelled) {
           const d = snap.data();
-          const proxy = (u) =>
-            u && typeof u === "string" && u.startsWith("http") && u.includes("firebase")
-              ? `/api/img?url=${encodeURIComponent(u)}`
-              : u;
+          const proxy = (u) => u;
 
           setBuyer((prev) => ({
             ...prev,

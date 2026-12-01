@@ -40,7 +40,7 @@ const generateSlug = (...candidates) => {
 const isBadSlug = (s) => !s || s.trim() === "" || /^[a-zA-Z0-9]{20}$/.test(s);
 const slugify = (s) => generateSlug(s);
 const ini = (n = "") => n.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
-const getImg = (url) => (url && typeof url === "string" && url.startsWith("http") && url.includes("firebase") ? `/api/img?url=${encodeURIComponent(url)}` : url);
+const getImg = (url) => url;
 
 const BUYER_COLORS = [
   { name: "Forest Green", hex: "#16a34a" }, { name: "Koop Orange", hex: "#f97316" },

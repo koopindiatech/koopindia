@@ -1,6 +1,13 @@
+import { cache } from "react";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
 import BlogDetailClient from "./BlogDetailClient";
+
+export const revalidate = 600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 function serialize(obj) {
   if (obj === null || obj === undefined) return obj;
@@ -13,7 +20,7 @@ function serialize(obj) {
   );
 }
 
-async function getBlogBySlug(slug) {
+const getBlogBySlug = cache(async (slug) => {
   if (!slug) return null;
   try {
     const docSnap = await getDoc(doc(db, "blogs", slug));
@@ -30,7 +37,7 @@ async function getBlogBySlug(slug) {
     console.error("Error fetching blog for metadata/ssr:", error);
   }
   return null;
-}
+});
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;

@@ -30,9 +30,7 @@ const ChevronLeft = () => <Icon d="M15 18l-6-6 6-6" size={18} />;
 const ChevronRight2 = () => <Icon d="M9 18l6-6-6-6" size={18} />;
 const ChevronDown = () => <Icon d="M6 9l6 6 6-6" size={14} />;
 
-const proxyImg = (u) =>
-  u && typeof u === "string" && u.startsWith("http") && u.includes("firebase")
-    ? `/api/img?url=${encodeURIComponent(u)}` : u;
+const proxyImg = (u) => u;
 
 const ini = (n = "") => n.split(" ").slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
 

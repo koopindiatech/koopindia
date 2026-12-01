@@ -57,7 +57,7 @@ export default function SellerPublicPage() {
         if (!snap.empty) {
           const d = snap.docs[0];
           const data = d.data();
-          const proxyUrl = (u, width = 800) => (u && typeof u === "string" && u.startsWith("http") && u.includes("firebase") ? `/api/img?url=${encodeURIComponent(u)}&w=${width}` : u);
+          const proxyUrl = (u) => u;
           const cleanData = {
             id: d.id,
             ...data,
