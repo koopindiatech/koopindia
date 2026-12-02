@@ -6,6 +6,7 @@ export default function robots() {
         allow: "/",
         disallow: [
           "/api/",
+          "/_next/image",
           "/adminpanel/",
           "/seller-portal/",
           "/buyer-portal/",

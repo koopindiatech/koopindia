@@ -1,46 +1,59 @@
+import { cache } from "react";
 import { db } from "../../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 
-export async function generateMetadata({ params }) {
-  const resolvedParams = await params;
-  const { slug } = resolvedParams;
+export const revalidate = 21600;
 
+export function generateStaticParams() {
+  return [];
+}
+
+const getSellerMetaBySlug = cache(async (slug) => {
+  if (!slug) return null;
   try {
     const q = query(collection(db, "sellers"), where("slug", "==", slug));
     const snap = await getDocs(q);
-
     if (!snap.empty) {
-      const seller = snap.docs[0].data();
-      const title = `${seller.name || seller.companyName} | Koop India`;
-      let desc = seller.aboutText || seller.description || "";
-      if (desc.length > 150) desc = desc.substring(0, 147) + "...";
-      if (!desc) {
-        desc = `${seller.name || seller.companyName} is a verified seller on Koop India. View their product catalog, certifications, and contact details.`;
-      }
-      
-      const images = [];
-      if (seller.logoUrl) images.push(seller.logoUrl);
-      if (seller.homeBannerUrl) images.push(seller.homeBannerUrl);
-      if (seller.aboutImageUrl) images.push(seller.aboutImageUrl);
-
-      return {
-        title,
-        description: desc,
-        openGraph: {
-          title,
-          description: desc,
-          images: images.length > 0 ? images : undefined,
-        },
-        twitter: {
-          card: "summary_large_image",
-          title,
-          description: desc,
-          images: images.length > 0 ? images : undefined,
-        },
-      };
+      return snap.docs[0].data();
     }
   } catch (error) {
     console.error("Error fetching metadata for seller:", error);
+  }
+  return null;
+});
+
+const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
+
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const { slug } = resolvedParams || {};
+
+  const seller = await getSellerMetaBySlug(slug);
+  if (seller) {
+    const title = `${seller.name || seller.companyName} | Koop India`;
+    let desc = seller.aboutText || seller.description || "";
+    if (desc.length > 150) desc = desc.substring(0, 147) + "...";
+    if (!desc) {
+      desc = `${seller.name || seller.companyName} is a verified seller on Koop India. View their product catalog, certifications, and contact details.`;
+    }
+
+    const images = [seller.logoUrl, seller.homeBannerUrl, seller.aboutImageUrl].filter(isHttpUrl);
+
+    return {
+      title,
+      description: desc,
+      openGraph: {
+        title,
+        description: desc,
+        images: images.length > 0 ? images : undefined,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description: desc,
+        images: images.length > 0 ? images : undefined,
+      },
+    };
   }
 
   return {

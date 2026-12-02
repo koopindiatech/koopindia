@@ -340,6 +340,7 @@ const Footer = ({ onOpenModal }) => {
                 <Link
                   key={`cr-${c.slug}`}
                   href={`/company-registration/${c.slug}`}
+                  prefetch={false}
                   className="hover:text-white transition-colors"
                 >
                   Company Registration in {c.name}
@@ -355,6 +356,7 @@ const Footer = ({ onOpenModal }) => {
                 <Link
                   key={`fssai-${c.slug}`}
                   href={`/fssai-registration/${c.slug}`}
+                  prefetch={false}
                   className="hover:text-white transition-colors"
                 >
                   FSSAI Registration in {c.name}

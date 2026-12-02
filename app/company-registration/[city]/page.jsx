@@ -5,6 +5,8 @@ import {
 } from "@/lib/companyRegistrationCities";
 import CompanyRegistrationCityClient from "./CompanyRegistrationCityClient";
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return CITIES_LIST.map((c) => ({
     city: c.slug,

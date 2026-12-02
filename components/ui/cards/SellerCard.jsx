@@ -38,6 +38,7 @@ export default function SellerCard({ s }) {
   return (
     <Link
       href={s.slug ? `/${s.slug}` : "/marketplace"}
+      prefetch={false}
       target="_blank"
       className="flex flex-col bg-white rounded-xl overflow-hidden group transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
       style={{ boxShadow: "0 1px 8px rgba(0,0,0,0.07)" }}

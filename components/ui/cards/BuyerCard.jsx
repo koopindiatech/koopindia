@@ -37,6 +37,7 @@ export default function BuyerCard({ b }) {
   return (
     <Link
       href={b.slug ? `/buyers/${b.slug}` : "/marketplace"}
+      prefetch={false}
       target="_blank"
       className="flex flex-col bg-white rounded-2xl overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-100"
       style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.06)" }}

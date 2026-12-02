@@ -1264,6 +1264,7 @@ export default function CompanyRegistrationCityClient({ city }) {
               <Link
                 key={oc.slug}
                 href={`/company-registration/${oc.slug}`}
+                prefetch={false}
                 className="bg-white hover:bg-orange-50 hover:border-orange-300 border border-slate-200 rounded-xl p-3 text-center transition-all group shadow-2xs"
               >
                 <div className="text-xs font-bold text-slate-700 group-hover:text-orange-600 transition-colors">

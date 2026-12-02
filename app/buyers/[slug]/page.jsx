@@ -3,11 +3,13 @@ import { db } from "../../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import BuyerClientPage from "./BuyerClientPage";
 
-export const revalidate = 300;
+export const revalidate = 21600;
 
 export function generateStaticParams() {
   return [];
 }
+
+const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
 const getBuyerBySlug = cache(async (slug) => {
   if (!slug) return null;
@@ -48,14 +50,24 @@ export async function generateMetadata({ params }) {
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 160);
+    const images = [data.logoUrl, data.coverImageUrl || data.coverUrl].filter(isHttpUrl);
     return {
       title: `${displayName} | Koop India Buyer`,
       description: description,
+      alternates: {
+        canonical: `https://www.koopindia.com/buyers/${slug}`,
+      },
       openGraph: {
         title: displayName,
         description: description,
-        images: data.logoUrl ? [data.logoUrl] : [],
-      }
+        images: images.length > 0 ? images : [],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: displayName,
+        description: description,
+        images: images.length > 0 ? images : undefined,
+      },
     };
   }
   

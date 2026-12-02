@@ -652,6 +652,7 @@ export default function BlogDetailClient({ initialBlog, initialRelatedBlogs = []
                 <Link
                   key={item.id || item.slug}
                   href={`/blog/${item.slug || item.id}`}
+                  prefetch={false}
                   className="group flex flex-col bg-white rounded-2xl border border-slate-200 hover:border-orange-300 hover:shadow-xl transition-all duration-300 overflow-hidden"
                 >
                   {/* Card Image */}

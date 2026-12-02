@@ -5,6 +5,8 @@ import {
 } from "@/lib/fssaiRegistrationCities";
 import FssaiRegistrationCityClient from "./FssaiRegistrationCityClient";
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return FSSAI_CITIES_LIST.map((c) => ({
     city: c.slug,

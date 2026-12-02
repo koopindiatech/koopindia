@@ -4,13 +4,14 @@ import { db } from "../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import SellerClientPage from "./SellerClientPage";
 
-export const revalidate = 300;
+export const revalidate = 21600;
 
 export function generateStaticParams() {
   return [];
 }
 
 const ASSET_EXT_REGEX = /\.(png|jpe?g|gif|webp|svg|ico|css|js|map|json|xml|txt|php|html|env|woff2?|ttf)$/i;
+const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
 const getSellerBySlug = cache(async (slug) => {
   try {
@@ -51,17 +52,30 @@ export async function generateMetadata({ params }) {
 
   const { seller: data } = await getSellerBySlug(slug);
   if (data) {
+    const title = `${data.companyName || data.name || "Seller"} | Koop India B2B Marketplace`;
+    const description =
+      data.aboutText ||
+      data.description ||
+      `Check out ${data.companyName || data.name} on Koop India. Connect for B2B trade, distributorship, and wholesale inquiries.`;
+    const images = [data.logoUrl, data.homeBannerUrl, data.aboutImageUrl].filter(isHttpUrl);
+
     return {
-      title: `${data.companyName} | Koop India B2B Marketplace`,
-      description: data.aboutText || `Check out ${data.companyName} on Koop India. Connect for B2B trade, distributorship, and wholesale inquiries.`,
+      title,
+      description,
       alternates: {
         canonical: `https://www.koopindia.com/${slug}`,
       },
       openGraph: {
-        title: data.companyName,
-        description: data.aboutText,
-        images: data.logoUrl ? [data.logoUrl] : [],
-      }
+        title: data.companyName || data.name,
+        description,
+        images: images.length > 0 ? images : [],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: data.companyName || data.name,
+        description,
+        images: images.length > 0 ? images : undefined,
+      },
     };
   }
 
@@ -88,6 +102,7 @@ export default async function SellerPage({ params }) {
     const raw = {
       id: data.id,
       ...data,
+      password: "",
       logoUrl: directUrl(data.logoUrl),
       heroBannerUrl: directUrl(data.heroBannerUrl),
       bannerUrl: directUrl(data.bannerUrl),

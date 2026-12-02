@@ -31,10 +31,6 @@ export default function BlogPage() {
     fetchBlogs();
   }, []);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery]);
-
   const filteredBlogs = blogs.filter((blog) => {
     const query = searchQuery.toLowerCase();
     return (
@@ -75,7 +71,10 @@ export default function BlogPage() {
                 type="text"
                 placeholder="Search articles..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
                 className="w-full pl-12 pr-4 py-2 rounded-lg bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#F97316]"
               />
             </div>
@@ -91,6 +90,7 @@ export default function BlogPage() {
                 <Link
                   href={`/blog/${blog.slug || blog.id}`}
                   key={blog.id}
+                  prefetch={false}
                   className="flex flex-col bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-slate-200/60 group cursor-pointer"
                 >
                   <div className="relative w-full aspect-video sm:aspect-[16/10] overflow-hidden bg-slate-50">

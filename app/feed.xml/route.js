@@ -1,7 +1,7 @@
 import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 14400;
 
 const SITE_URL = "https://www.koopindia.com";
 const FEED_URL = `${SITE_URL}/feed.xml`;
@@ -181,9 +181,9 @@ ${itemsXml}
     status: 200,
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600",
-      "CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600",
-      "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600",
+      "Cache-Control": "public, s-maxage=14400, stale-while-revalidate=1800",
+      "CDN-Cache-Control": "public, s-maxage=14400, stale-while-revalidate=1800",
+      "Vercel-CDN-Cache-Control": "public, s-maxage=14400, stale-while-revalidate=1800",
     },
   });
 }

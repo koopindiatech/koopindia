@@ -3,7 +3,7 @@ import { collection, getDocs } from "firebase/firestore";
 import { CITIES_LIST } from "@/lib/companyRegistrationCities";
 import { FSSAI_CITIES_LIST } from "@/lib/fssaiRegistrationCities";
 
-export const revalidate = 3600;
+export const revalidate = 43200;
 
 export default async function sitemap() {
   const baseUrl = "https://www.koopindia.com";

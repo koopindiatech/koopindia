@@ -3,11 +3,13 @@ import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
 import BlogDetailClient from "./BlogDetailClient";
 
-export const revalidate = 600;
+export const revalidate = 43200;
 
 export function generateStaticParams() {
   return [];
 }
+
+const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
 function serialize(obj) {
   if (obj === null || obj === undefined) return obj;
@@ -51,7 +53,8 @@ export async function generateMetadata({ params }) {
       blog.seo?.metaDescription ||
       blog.description ||
       "Read expert business insights, compliance guides, and industry trends on Koop India.";
-    const imageUrl = blog.imageUrl || blog.coverImage || "https://www.koopindia.com/favican.png";
+    const rawImage = blog.imageUrl || blog.coverImage;
+    const imageUrl = isHttpUrl(rawImage) ? rawImage : "https://www.koopindia.com/favican.png";
     const canonicalUrl = `https://www.koopindia.com/blog/${slug}`;
 
     return {
@@ -122,7 +125,15 @@ async function getRelatedBlogs(currentSlug, currentCategories = []) {
       });
     }
 
-    return blogs.slice(0, 3);
+    return blogs.slice(0, 3).map((b) => ({
+      id: b.id,
+      slug: b.slug || b.id,
+      title: b.title || b.seo?.metaTitle || "",
+      description: b.description || b.seo?.metaDescription || "",
+      imageUrl: b.imageUrl || b.coverImage || "",
+      date: b.date || "",
+      categories: Array.isArray(b.categories) ? b.categories : [],
+    }));
   } catch (error) {
     console.error("Error fetching related blogs:", error);
     return [];
