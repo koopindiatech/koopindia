@@ -1,3 +1,5 @@
+import Script from "next/script";
+
 export const metadata = {
   title: "Koop India Insights | Blog",
   description:
@@ -16,5 +18,25 @@ export const metadata = {
 };
 
 export default function BlogLayout({ children }) {
-  return children;
+  return (
+    <>
+      <Script
+        src="https://news.google.com/swg/js/v1/swg-basic.js"
+        strategy="afterInteractive"
+      />
+      <Script id="swg-basic-init" strategy="afterInteractive">
+        {`
+          (self.SWG_BASIC = self.SWG_BASIC || []).push(function (basicSubscriptions) {
+            basicSubscriptions.init({
+              type: "NewsArticle",
+              isPartOfType: ["Product"],
+              isPartOfProductId: "CAowsrrIDA:openaccess",
+              clientOptions: { theme: "light", lang: "en" },
+            });
+          });
+        `}
+      </Script>
+      {children}
+    </>
+  );
 }

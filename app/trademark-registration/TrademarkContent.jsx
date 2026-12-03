@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
+import { useModal } from "@/context/ModalContext";
 import {
   CheckCircle,
   ArrowRight,
@@ -325,12 +326,8 @@ function FAQItem({ q, a, index }) {
 
 export default function TrademarkContent() {
   const [activeClass, setActiveClass] = useState(0);
-
-  let onOpenModal = () => {};
-  try {
-    const { useModal } = require("@/context/ModalContext");
-    ({ onOpenModal } = useModal());
-  } catch (_) {}
+  const modalCtx = useModal();
+  const onOpenModal = modalCtx?.onOpenModal || (() => {});
 
   // Delhi NCR area coverage list (mirrors FSSAI pattern for local SEO)
   const delhiAreas = [
@@ -383,7 +380,7 @@ export default function TrademarkContent() {
                 Brand Name Registration &nbsp;•&nbsp; Logo Trademark Delhi &nbsp;•&nbsp; TM Objection Reply
               </p>
               <p className="mt-3 text-gray-300 text-base md:text-lg leading-relaxed">
-                Koop India is Delhi's most trusted{" "}
+                Koop India is Delhi&apos;s most trusted{" "}
                 <strong className="text-white">trademark registration consultant</strong>{" "}
                 offering expert guidance on{" "}
                 <strong className="text-white">online trademark filing in Delhi</strong>{" "}
@@ -719,7 +716,7 @@ export default function TrademarkContent() {
       >
         <div className="max-w-4xl mx-auto">
           <h2 className="text-2xl md:text-4xl font-extrabold mb-3">
-            Don't Let Someone Else Own Your Brand Name
+            Don&apos;t Let Someone Else Own Your Brand Name
           </h2>
           <p className="text-orange-100 text-sm md:text-base max-w-2xl mx-auto mb-6">
             Search before you invest. Check whether your brand name or logo is legally available for trademark registration across all 45 classes in India.

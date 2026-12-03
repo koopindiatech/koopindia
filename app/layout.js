@@ -57,7 +57,7 @@ export const metadata = {
       "India's B2B marketplace connecting manufacturers, suppliers, buyers & distributors. GST, Trademark, FSSAI, Distributor Appointment & more.",
     images: [
       {
-        url: "https://www.koopindia.com/og-image.png",
+        url: "https://www.koopindia.com/home-og.png",
         width: 1200,
         height: 630,
         alt: "Koop India — B2B Marketplace & Business Services India",
@@ -69,7 +69,7 @@ export const metadata = {
     title: "Koop India — B2B Marketplace & Business Services India",
     description:
       "India's B2B marketplace connecting manufacturers, suppliers, buyers & distributors. GST, Trademark, FSSAI, Distributor Appointment & more.",
-    images: ["https://www.koopindia.com/og-image.png"],
+    images: ["https://www.koopindia.com/home-og.png"],
     creator: "@koopindia",
   },
   robots: {
@@ -91,7 +91,7 @@ export default function RootLayout({ children }) {
       <head>
         <meta
           httpEquiv="Content-Security-Policy"
-          content="script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google-analytics.com; img-src 'self' data: blob: https://www.facebook.com https://www.googletagmanager.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://images.unsplash.com;"
+          content="script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google-analytics.com https://news.google.com https://apis.google.com; img-src 'self' data: blob: https://www.facebook.com https://www.googletagmanager.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://images.unsplash.com https://*.gstatic.com https://news.google.com;"
         />
         
                 <Script id="gtm-script" strategy="afterInteractive">

@@ -200,6 +200,15 @@ export const getLeadCity = (lead) => {
   return "";
 };
 
+const InfoRow = ({ label, value, isBadge }) => (
+  <div className="flex py-2 border-b border-gray-50/80 last:border-0 items-start gap-2">
+    <div className="w-[110px] sm:w-[130px] text-gray-500 font-medium text-[12px] sm:text-[13px] shrink-0">{label}</div>
+    <div className="flex-1 text-gray-900 font-semibold text-[12px] sm:text-[13px] break-words min-w-0">
+      {isBadge ? (value && value !== "—" ? <span className="inline-flex px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[11px] font-bold border border-indigo-100/50">{value}</span> : "—") : (value || "—")}
+    </div>
+  </div>
+);
+
 function LeadDetailsModal({ lead, onClose, onUpdate, sellers, buyers, currentUser, isAdmin, onOpenAssign }) {
   const [remark, setRemark] = useState("");
   const [selectedStatus, setSelectedStatus] = useState(lead?.status || "New");
@@ -283,15 +292,6 @@ function LeadDetailsModal({ lead, onClose, onUpdate, sellers, buyers, currentUse
     setRemark("");
     setUpdating(false);
   };
-
-  const InfoRow = ({ label, value, isBadge }) => (
-    <div className="flex py-2 border-b border-gray-50/80 last:border-0 items-start gap-2">
-      <div className="w-[110px] sm:w-[130px] text-gray-500 font-medium text-[12px] sm:text-[13px] shrink-0">{label}</div>
-      <div className="flex-1 text-gray-900 font-semibold text-[12px] sm:text-[13px] break-words min-w-0">
-        {isBadge ? (value && value !== "—" ? <span className="inline-flex px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[11px] font-bold border border-indigo-100/50">{value}</span> : "—") : (value || "—")}
-      </div>
-    </div>
-  );
 
   const [mobileTab, setMobileTab] = useState("info");
 

@@ -2,12 +2,12 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import EnquiryModal from "@/components/forms/EnquiryForm";
-// import MarketplaceEnquiryModal from "@/components/forms/MarketplaceEnquiryModal";
+import MarketplaceEnquiryModal from "@/components/forms/MarketplaceEnquiryModal";
 
 const ModalContext = createContext();
 
-// const MARKETPLACE_INITIAL_DELAY_MS = 2500;
-// const MARKETPLACE_REPEAT_DELAY_MS = 60000;
+const MARKETPLACE_INITIAL_DELAY_MS = 2500;
+const MARKETPLACE_REPEAT_DELAY_MS = 60000;
 
 const STATIC_ROUTES_MODAL = [
   "/", "/aboutus", "/blog", "/contactus", "/digital-marketing",
@@ -40,7 +40,6 @@ function isSellerPage(path) {
   return !isKnownStatic && !isKnownPrefix;
 }
 
-/* Temporarily disabled: marketplace popup route check
 function isMarketplaceModalRoute(path) {
   if (!path) return false;
   return (
@@ -53,7 +52,6 @@ function isMarketplaceModalRoute(path) {
     isSellerPage(path)
   );
 }
-*/
 
 const NO_MODAL_PAGES = ["/services"];
 const isNoModal = (path) => NO_MODAL_PAGES.includes(path) || path.startsWith("/adminpanel") || path.startsWith("/marketplace") || path.startsWith("/sellers") || path.startsWith("/buyers") || isSellerPage(path);
@@ -63,23 +61,51 @@ export const ModalProvider = ({ children }) => {
   const pathname = usePathname();
   const [trackedPath, setTrackedPath] = useState(pathname);
   const [isOpen, setIsOpen] = useState(false);
+  const [isMarketplaceOpen, setIsMarketplaceOpen] = useState(false);
+  const [mpSubmitted, setMpSubmitted] = useState(false);
 
   const reopenTimerRef = useRef(null);
+  const mpTimerRef = useRef(null);
+  const mpLastCancelledAtRef = useRef(null);
   const pathnameRef = useRef(pathname);
 
-  // Sync open state on navigation without calling setState synchronously inside useEffect
+  // Sync open states on navigation without calling setState synchronously inside useEffect
   if (trackedPath !== pathname) {
     setTrackedPath(pathname);
     if (isNoModal(pathname) && isOpen) {
       setIsOpen(false);
     }
+    if ((!isMarketplaceModalRoute(pathname) || mpSubmitted) && isMarketplaceOpen) {
+      setIsMarketplaceOpen(false);
+    }
   }
+
+  const clearMarketplaceTimer = useCallback(() => {
+    if (mpTimerRef.current) {
+      clearTimeout(mpTimerRef.current);
+      mpTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleMarketplaceOpen = useCallback((delayMs) => {
+    clearMarketplaceTimer();
+    mpTimerRef.current = setTimeout(() => {
+      if (isMarketplaceModalRoute(pathnameRef.current)) {
+        setIsMarketplaceOpen(true);
+      }
+    }, delayMs);
+  }, [clearMarketplaceTimer]);
 
   // Modal Open karne ka function
   const openModal = useCallback(() => {
+    if (isMarketplaceModalRoute(pathname)) {
+      clearMarketplaceTimer();
+      setIsMarketplaceOpen(true);
+      return;
+    }
     if (isNoModal(pathname)) return;
     setIsOpen(true);
-  }, [pathname]);
+  }, [pathname, clearMarketplaceTimer]);
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
@@ -91,6 +117,19 @@ export const ModalProvider = ({ children }) => {
       }
     }, 40000);
   }, []);
+
+  const closeMarketplaceModal = useCallback((opts = {}) => {
+    if (!opts?.submitted && !mpSubmitted) {
+      // Mark cancel time so the effect schedules the 60-second repeat timer
+      mpLastCancelledAtRef.current = Date.now();
+    }
+    setIsMarketplaceOpen(false);
+  }, [mpSubmitted]);
+
+  const handleMarketplaceSubmitted = useCallback(() => {
+    setMpSubmitted(true);
+    clearMarketplaceTimer();
+  }, [clearMarketplaceTimer]);
 
   // Auto-scroll logic for standard service enquiry modal
   useEffect(() => {
@@ -116,44 +155,7 @@ export const ModalProvider = ({ children }) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
-  /* Temporarily disabled: Marketplace & Listings 60-second popup form
-  const [isMarketplaceOpen, setIsMarketplaceOpen] = useState(false);
-  const [mpSubmitted, setMpSubmitted] = useState(false);
-  const mpTimerRef = useRef(null);
-  const mpLastCancelledAtRef = useRef(null);
-
-  if (trackedPath !== pathname && (!isMarketplaceModalRoute(pathname) || mpSubmitted) && isMarketplaceOpen) {
-    setIsMarketplaceOpen(false);
-  }
-
-  const clearMarketplaceTimer = useCallback(() => {
-    if (mpTimerRef.current) {
-      clearTimeout(mpTimerRef.current);
-      mpTimerRef.current = null;
-    }
-  }, []);
-
-  const scheduleMarketplaceOpen = useCallback((delayMs) => {
-    clearMarketplaceTimer();
-    mpTimerRef.current = setTimeout(() => {
-      if (isMarketplaceModalRoute(pathnameRef.current)) {
-        setIsMarketplaceOpen(true);
-      }
-    }, delayMs);
-  }, [clearMarketplaceTimer]);
-
-  const closeMarketplaceModal = useCallback((opts = {}) => {
-    if (!opts?.submitted && !mpSubmitted) {
-      mpLastCancelledAtRef.current = Date.now();
-    }
-    setIsMarketplaceOpen(false);
-  }, [mpSubmitted]);
-
-  const handleMarketplaceSubmitted = useCallback(() => {
-    setMpSubmitted(true);
-    clearMarketplaceTimer();
-  }, [clearMarketplaceTimer]);
-
+  // Auto-open and 60-second repeat schedule on marketplace, sellers, and buyers listing pages
   useEffect(() => {
     pathnameRef.current = pathname;
 
@@ -176,19 +178,18 @@ export const ModalProvider = ({ children }) => {
     scheduleMarketplaceOpen(delay);
     return () => clearMarketplaceTimer();
   }, [pathname, isMarketplaceOpen, mpSubmitted, clearMarketplaceTimer, scheduleMarketplaceOpen]);
-  */
 
   return (
     <ModalContext.Provider value={{ onOpenModal: openModal }}>
       {children}
       {/* Ek hi global modal poore app ke liye */}
       <EnquiryModal isOpen={isOpen && !isNoModal(pathname)} onClose={closeModal} />
-      {/* <MarketplaceEnquiryModal
+      <MarketplaceEnquiryModal
         isOpen={isMarketplaceOpen && isMarketplaceModalRoute(pathname)}
         onClose={closeMarketplaceModal}
         onSubmitted={handleMarketplaceSubmitted}
         pagePath={pathname}
-      /> */}
+      />
     </ModalContext.Provider>
   );
 };

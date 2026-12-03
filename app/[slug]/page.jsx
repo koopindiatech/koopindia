@@ -30,6 +30,9 @@ const getSellerBySlug = cache(async (slug) => {
 
 function serialize(obj) {
   if (obj === null || obj === undefined) return obj;
+  if (typeof obj === "string") {
+    return obj.startsWith("data:") && obj.length > 50000 ? "" : obj;
+  }
   if (typeof obj !== "object") return obj;
   // Firestore Timestamp has seconds + nanoseconds
   if (typeof obj.toMillis === "function") return obj.toMillis();

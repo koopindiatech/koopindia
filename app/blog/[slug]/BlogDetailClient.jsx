@@ -433,6 +433,11 @@ export default function BlogDetailClient({ initialBlog, initialRelatedBlogs = []
         ) : (
           <p className="text-slate-400 text-center py-10">No content available.</p>
         )}
+
+        {/* Google Reader Revenue Manager Contribute Button */}
+        <div className="mt-10 pt-6 border-t border-slate-100 flex justify-center">
+          <button swg-standard-button="contribution" suppressHydrationWarning />
+        </div>
       </div>
 
       {/* ── COMMENTS & DISCUSSION SECTION ── */}

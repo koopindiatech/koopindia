@@ -947,7 +947,7 @@ export default function KoopIndiaHomepage() {
               {loading
                 ? [...Array(4)].map((_, i) => <Skeleton key={i} cls="h-14" />)
                 : sellers.slice(0, 4).map(s => (
-                  <Link key={s.id} href={`/${s.slug}`} target="_blank"
+                  <Link key={s.id} href={`/${s.slug}`} prefetch={false} target="_blank"
                     className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 border border-gray-100 hover:border-blue-200 hover:shadow-md transition-all group">
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs flex-shrink-0 overflow-hidden ring-2 ring-gray-100"
                       style={{ background: `linear-gradient(135deg, ${s.primaryColor ? s.primaryColor + '18' : '#e8eef8'}, ${s.primaryColor ? s.primaryColor + '0a' : '#f0f4fc'})`, border: `1.5px solid ${s.primaryColor || '#1e3a5f'}22` }}>
@@ -975,7 +975,7 @@ export default function KoopIndiaHomepage() {
               {loading
                 ? [...Array(4)].map((_, i) => <Skeleton key={i} cls="h-14" />)
                 : buyers.slice(0, 4).map(b => (
-                  <Link key={b.id} href={`/buyers/${b.slug}`} target="_blank"
+                  <Link key={b.id} href={`/buyers/${b.slug}`} prefetch={false} target="_blank"
                     className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 border border-gray-100 hover:border-orange-200 hover:shadow-md transition-all group">
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs flex-shrink-0 overflow-hidden ring-2 ring-gray-100"
                       style={{ background: `linear-gradient(135deg, ${b.primaryColor ? b.primaryColor + '18' : '#fff4ec'}, ${b.primaryColor ? b.primaryColor + '0a' : '#fff8f3'})`, border: `1.5px solid ${b.primaryColor || '#f97316'}22` }}>
@@ -1001,7 +1001,7 @@ export default function KoopIndiaHomepage() {
                 ? [...Array(5)].map((_, i) => <Skeleton key={i} cls="h-16" />)
                 : blogs.length > 0
                   ? blogs.map(b => (
-                    <Link key={b.id} href={b.slug ? `/blog/${b.slug}` : (b.id ? `/blog/${b.id}` : "/blog")}
+                    <Link key={b.id} href={b.slug ? `/blog/${b.slug}` : (b.id ? `/blog/${b.id}` : "/blog")} prefetch={false}
                       className="bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-orange-200 hover:shadow-sm transition-all flex items-center gap-3 px-3 py-2 cursor-pointer">
                       <div className="w-14 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden bg-gray-100">
                         {b.imageUrl || b.coverImage || b.image
