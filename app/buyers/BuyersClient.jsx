@@ -1,10 +1,10 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import MarketplaceHeader from "@/components/layout/MarketplaceHeader";
 import MarketplaceFooter from "@/components/layout/MarketplaceFooter";
 import BuyerCard from "@/components/ui/cards/BuyerCard";
-import { db } from "@/lib/firebase";
-import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
+import DirectoryPagination from "@/components/ui/DirectoryPagination";
+import { usePaginatedDirectory } from "@/lib/usePaginatedDirectory";
 import { matchCategory, matchState, matchCity, extractBuyerCategories, CATEGORY_MAP, FILTER_STATES } from "@/lib/categoryAccess";
 
 // SVG icon helpers
@@ -53,34 +53,27 @@ const matchBuyerCategories = (b, catList) => {
 };
 
 export default function BuyersClient() {
-  const [buyers, setBuyers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    items: buyers,
+    loading,
+    pageLoading,
+    currentPage,
+    pageSize,
+    totalCount,
+    totalPages,
+    hasMore,
+    highestLoadedPage,
+    allLoaded,
+    goToPage,
+    loadAllForFiltering,
+  } = usePaginatedDirectory("buyers", 100);
+  const [filterPage, setFilterPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [categorySearch, setCategorySearch] = useState("");
   const [stateSel, setStateSel] = useState("All States");
   const [citySel, setCitySel] = useState("");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
-  useEffect(() => {
-    const fetchBuyers = async () => {
-      setLoading(true);
-      try {
-        let snap;
-        try {
-          snap = await getDocs(query(collection(db, "buyers"), orderBy("createdAt", "desc")));
-        } catch {
-          snap = await getDocs(collection(db, "buyers"));
-        }
-        setBuyers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-      } catch (e) {
-        console.error("Error fetching buyers:", e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchBuyers();
-  }, []);
 
   // Categories filtered by the sidebar's search input
   const visibleCategories = useMemo(() => {
@@ -136,17 +129,37 @@ export default function BuyersClient() {
     });
   }, [buyers, searchQuery, selectedCategories, stateSel, citySel]);
 
+  const isFiltered = Boolean(
+    searchQuery.trim() ||
+    selectedCategories.length > 0 ||
+    stateSel !== "All States" ||
+    citySel.trim()
+  );
+
+  const displayedBuyers = useMemo(() => {
+    if (!allLoaded) return filteredBuyers;
+    const start = (filterPage - 1) * pageSize;
+    return filteredBuyers.slice(start, start + pageSize);
+  }, [allLoaded, filterPage, filteredBuyers, pageSize]);
+
+  const activeTotalPages = allLoaded
+    ? Math.max(1, Math.ceil(filteredBuyers.length / pageSize))
+    : totalPages;
+
   const toggleCategory = (catLabel) => {
+    setFilterPage(1);
     setSelectedCategories(prev =>
       prev.includes(catLabel) ? prev.filter(c => c !== catLabel) : [...prev, catLabel]
     );
   };
 
   const clearCategories = () => {
+    setFilterPage(1);
     setSelectedCategories([]);
   };
 
   const clearFilters = () => {
+    setFilterPage(1);
     setSearchQuery("");
     setSelectedCategories([]);
     setStateSel("All States");
@@ -172,7 +185,7 @@ export default function BuyersClient() {
                   type="text"
                   placeholder="Search buyers, requirements or categories..."
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={e => { setFilterPage(1); setSearchQuery(e.target.value); }}
                   className="flex-1 text-sm py-2 outline-none text-gray-700 placeholder:text-gray-400 bg-transparent"
                 />
               </div>
@@ -180,7 +193,7 @@ export default function BuyersClient() {
               <div className="relative hidden md:block">
                 <select
                   value={stateSel}
-                  onChange={e => setStateSel(e.target.value)}
+                  onChange={e => { setFilterPage(1); setStateSel(e.target.value); }}
                   className="appearance-none bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-600 pl-3 pr-7 py-2.5 rounded-xl outline-none cursor-pointer hover:border-gray-300 min-w-[130px]"
                 >
                   {STATES.map(o => <option key={o}>{o}</option>)}
@@ -194,7 +207,7 @@ export default function BuyersClient() {
                   type="text"
                   placeholder="City (e.g. Delhi)"
                   value={citySel}
-                  onChange={e => setCitySel(e.target.value)}
+                  onChange={e => { setFilterPage(1); setCitySel(e.target.value); }}
                   className="bg-transparent text-xs font-semibold text-gray-700 outline-none w-full pl-2 placeholder:text-gray-400"
                 />
                 {citySel && (
@@ -440,23 +453,40 @@ export default function BuyersClient() {
               )}
 
               {/* Results Title & Count */}
-              <div className="flex justify-between items-center mb-5">
-                <h2 className="text-lg sm:text-xl font-bold text-gray-800">
-                  {searchQuery || selectedCategories.length > 0 || stateSel !== "All States"
-                    ? "Search & Filter Results"
-                    : "Latest Buyers"}
-                </h2>
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-800">
+                    {isFiltered ? "Search & Filter Results" : "Latest Buyers"}
+                  </h2>
+                  {!loading && isFiltered && !allLoaded && (hasMore || (totalCount !== null && totalCount > buyers.length)) && (
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Showing matches from Page {currentPage} ({buyers.length} loaded).{" "}
+                      <button
+                        type="button"
+                        onClick={() => { setFilterPage(1); loadAllForFiltering(); }}
+                        disabled={pageLoading}
+                        className="font-bold text-orange-600 hover:underline cursor-pointer disabled:opacity-60"
+                      >
+                        {pageLoading ? "Loading all buyers..." : `Search across all ${totalCount || ""} buyers →`}
+                      </button>
+                    </p>
+                  )}
+                </div>
                 <span className="text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1.5 rounded-full border border-orange-100">
-                  {loading ? "Loading..." : `${filteredBuyers.length} Buyers Found`}
+                  {loading
+                    ? "Loading..."
+                    : allLoaded
+                      ? `${filteredBuyers.length} Buyers Found`
+                      : `${filteredBuyers.length} on Page ${currentPage}${totalCount !== null ? ` • ${totalCount} Total` : ""}`}
                 </span>
               </div>
 
               {/* Buyers Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
-                {loading ? (
+                {loading || pageLoading ? (
                   [...Array(8)].map((_, i) => <Skeleton key={i} cls="h-56" />)
-                ) : filteredBuyers.length > 0 ? (
-                  filteredBuyers.map(b => <BuyerCard key={b.id} b={b} />)
+                ) : displayedBuyers.length > 0 ? (
+                  displayedBuyers.map(b => <BuyerCard key={b.id} b={b} />)
                 ) : (
                   <div className="col-span-full bg-white rounded-2xl border border-gray-100 p-8 flex flex-col items-center justify-center text-center">
                     <div className="text-5xl mb-3">🔍</div>
@@ -467,15 +497,40 @@ export default function BuyersClient() {
                       {stateSel !== "All States" && ` from "${stateSel}"`}
                       {searchQuery && ` for "${searchQuery}"`}.
                     </p>
-                    <button
-                      onClick={clearFilters}
-                      className="text-xs font-bold bg-[#F97316] hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl transition-all shadow-md shadow-orange-500/20 cursor-pointer"
-                    >
-                      Clear All Filters
-                    </button>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      {!allLoaded && isFiltered && hasMore && (
+                        <button
+                          type="button"
+                          onClick={() => { setFilterPage(1); loadAllForFiltering(); }}
+                          className="text-xs font-bold bg-[#1e3a5f] hover:bg-[#162d4a] text-white px-5 py-2.5 rounded-xl transition-all cursor-pointer"
+                        >
+                          Search All {totalCount || ""} Buyers
+                        </button>
+                      )}
+                      <button
+                        onClick={clearFilters}
+                        className="text-xs font-bold bg-[#F97316] hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl transition-all shadow-md shadow-orange-500/20 cursor-pointer"
+                      >
+                        Clear All Filters
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
+
+              {!loading && (
+                <DirectoryPagination
+                  currentPage={allLoaded ? filterPage : currentPage}
+                  totalPages={activeTotalPages}
+                  highestLoadedPage={allLoaded ? (activeTotalPages || 1) : highestLoadedPage}
+                  hasMore={allLoaded ? filterPage < (activeTotalPages || 1) : hasMore}
+                  pageLoading={pageLoading}
+                  onPageChange={allLoaded ? setFilterPage : goToPage}
+                  entityLabel="Buyers"
+                  pageSize={pageSize}
+                  totalCount={allLoaded ? filteredBuyers.length : totalCount}
+                />
+              )}
             </div>
           </div>
         </div>
