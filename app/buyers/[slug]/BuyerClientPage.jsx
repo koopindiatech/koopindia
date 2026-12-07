@@ -253,13 +253,15 @@ export default function BuyerClientPage({ initialBuyer }) {
   );
 
   const pc = buyer.primaryColor || "#16a34a";
-  // Filter out investment and turnover from bottom stats strip so they only appear in the left sidebar
+  // Move non-duplicate stats into the left sidebar details card
   const stats = (buyer.stats || []).filter(
     (s) =>
       s.value &&
-      !s.label?.toLowerCase().includes("turnover") &&
-      !s.label?.toLowerCase().includes("investment") &&
-      s.icon !== "💰"
+      s.label &&
+      !s.label.toLowerCase().includes("turnover") &&
+      !s.label.toLowerCase().includes("investment") &&
+      s.icon !== "💰" &&
+      !(buyer.numberOfOutlets && s.label.toLowerCase().includes("outlet"))
   );
 
   const statInvestment = (buyer.stats || []).find(
@@ -448,6 +450,10 @@ export default function BuyerClientPage({ initialBuyer }) {
                       { label: "Annual Turnover", value: turnoverDisplay },
                       { label: "Buying Frequency", value: buyer.buyingFrequency },
                       { label: "Payment Terms", value: buyer.paymentTerms },
+                      ...stats.map((s) => ({
+                        label: displayStatLabel(s.label),
+                        value: s.value,
+                      })),
                     ].filter((r) => r.value).map((row, i) => (
                       <div key={i} className="border-b border-gray-50 pb-2.5 last:border-0 last:pb-0">
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-0.5">{row.label}</p>
@@ -607,21 +613,6 @@ export default function BuyerClientPage({ initialBuyer }) {
                 )}
               </div>
             </div>
-
-            {/* ── BOTTOM STATS STRIP ── */}
-            {stats.length > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-5 overflow-hidden">
-                <div className="flex flex-wrap gap-8 sm:gap-14 justify-start items-center">
-                  {stats.map((s, i) => (
-                    <div key={i} className="flex flex-col items-start text-left min-w-[90px]">
-                      <span className="text-2xl mb-1">{s.icon}</span>
-                      <p className="text-xl font-black leading-none" style={{ color: pc }}>{s.value}</p>
-                      <p className="text-[11px] text-gray-500 font-semibold mt-1">{displayStatLabel(s.label)}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* ── RIGHT SIDEBAR ── */}
