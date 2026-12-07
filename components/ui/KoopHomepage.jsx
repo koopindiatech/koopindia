@@ -7,7 +7,8 @@ import MarketplaceFooter from "../layout/MarketplaceFooter";
 import SellerCard from "./cards/SellerCard";
 import BuyerCard from "./cards/BuyerCard";
 import { db } from "@/lib/firebase";
-import { matchCategory, matchState, matchCity, normalizeCategory, CATEGORY_MAP } from "@/lib/categoryAccess";
+import { matchCategory, matchState, matchCity, normalizeCategory, CATEGORY_MAP, maskBuyerName, getBuyerInitials } from "@/lib/categoryAccess";
+import { useIsLoggedIn } from "@/app/adminpanel/lib/auth";
 import { collection, getDocs, query, orderBy, limit, where, doc, getDoc, onSnapshot } from "firebase/firestore";
 import { useModal } from "@/context/ModalContext";
 
@@ -118,6 +119,7 @@ const BannerSection = ({ banners }) => {
 };
 
 export default function KoopIndiaHomepage() {
+  const isLoggedIn = useIsLoggedIn();
   const { onOpenModal } = useModal();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -886,11 +888,11 @@ export default function KoopIndiaHomepage() {
           )}
 
           {/* Buyers Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {loading || searching
-              ? [...Array(10)].map((_, i) => <Skeleton key={i} cls="h-52" />)
+              ? [...Array(8)].map((_, i) => <Skeleton key={i} cls="h-64" />)
               : displayedBuyers.length > 0
-                ? displayedBuyers.slice(0, 10).map(b => <BuyerCard key={b.id} b={b} />)
+                ? displayedBuyers.slice(0, 8).map(b => <BuyerCard key={b.id} b={b} />)
                 : (
                   <div className="col-span-full text-center py-12 text-gray-400">
                     <div className="text-4xl mb-2">🔍</div>
@@ -974,20 +976,22 @@ export default function KoopIndiaHomepage() {
             <div className="space-y-2.5">
               {loading
                 ? [...Array(4)].map((_, i) => <Skeleton key={i} cls="h-14" />)
-                : buyers.slice(0, 4).map(b => (
+                : buyers.slice(0, 4).map(b => {
+                  const displayBuyerName = isLoggedIn ? b.buyerName : maskBuyerName(b.buyerName);
+                  return (
                   <Link key={b.id} href={`/buyers/${b.slug}`} prefetch={false} target="_blank"
                     className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 border border-gray-100 hover:border-orange-200 hover:shadow-md transition-all group">
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs flex-shrink-0 overflow-hidden ring-2 ring-gray-100"
                       style={{ background: `linear-gradient(135deg, ${b.primaryColor ? b.primaryColor + '18' : '#fff4ec'}, ${b.primaryColor ? b.primaryColor + '0a' : '#fff8f3'})`, border: `1.5px solid ${b.primaryColor || '#f97316'}22` }}>
-                      {b.logoUrl ? <img src={proxyImg(b.logoUrl)} alt="" className="w-full h-full object-contain p-0.5" /> : <span className="text-xs">{ini(b.buyerName)}</span>}
+                      {isLoggedIn && b.logoUrl ? <img src={proxyImg(b.logoUrl)} alt="" className="w-full h-full object-contain p-0.5" /> : <span className="text-xs">{getBuyerInitials(b.buyerName)}</span>}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-bold text-gray-800 text-xs truncate">{b.buyerName}</p>
+                      <p className="font-bold text-gray-800 text-xs truncate">{displayBuyerName}</p>
                       <p className="text-gray-400 text-[10px]">{b.state || "India"}</p>
                     </div>
                     <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-orange-500 border border-orange-100 flex-shrink-0">New</span>
                   </Link>
-                ))}
+                );})}
             </div>
           </div>
 

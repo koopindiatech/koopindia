@@ -251,7 +251,7 @@ export default function BuyersClient() {
                 )}
                 {searchQuery && (
                   <span className="text-[11px] font-bold bg-white/20 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
-                    🔍 "{searchQuery}"
+                    🔍 &ldquo;{searchQuery}&rdquo;
                     <button onClick={() => setSearchQuery("")} className="ml-1 hover:text-orange-300 font-black">×</button>
                   </span>
                 )}
@@ -400,7 +400,7 @@ export default function BuyersClient() {
                   })}
                   {visibleCategories.length === 0 && (
                     <div className="py-6 text-center text-gray-400 text-xs">
-                      No category matching "{categorySearch}"
+                      No category matching &ldquo;{categorySearch}&rdquo;
                     </div>
                   )}
                 </div>
@@ -452,7 +452,7 @@ export default function BuyersClient() {
               </div>
 
               {/* Buyers Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
                 {loading ? (
                   [...Array(8)].map((_, i) => <Skeleton key={i} cls="h-56" />)
                 ) : filteredBuyers.length > 0 ? (
@@ -462,7 +462,7 @@ export default function BuyersClient() {
                     <div className="text-5xl mb-3">🔍</div>
                     <h3 className="text-lg font-bold text-gray-800 mb-1">No buyers found</h3>
                     <p className="text-xs text-gray-500 max-w-md mb-4">
-                      We couldn't find any buyers matching your current filters
+                      We couldn&apos;t find any buyers matching your current filters
                       {selectedCategories.length > 0 && ` in ${selectedCategories.join(", ")}`}
                       {stateSel !== "All States" && ` from "${stateSel}"`}
                       {searchQuery && ` for "${searchQuery}"`}.

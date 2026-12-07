@@ -1,11 +1,12 @@
 import { cache } from "react";
 import { db } from "../../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import { getStaticSlugsForCollection } from "../../../lib/ssrUtils";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  return getStaticSlugsForCollection("sellers", { max: 50 });
 }
 
 const getSellerMetaBySlug = cache(async (slug) => {

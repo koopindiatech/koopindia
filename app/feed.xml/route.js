@@ -1,7 +1,7 @@
 import { db } from "@/lib/firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, limit, query } from "firebase/firestore";
 
-export const revalidate = 14400;
+export const revalidate = 43200;
 
 const SITE_URL = "https://www.koopindia.com";
 const FEED_URL = `${SITE_URL}/feed.xml`;
@@ -64,7 +64,7 @@ export async function GET() {
   let blogs = [];
 
   try {
-    const snap = await getDocs(collection(db, "blogs"));
+    const snap = await getDocs(query(collection(db, "blogs"), limit(50)));
     blogs = snap.docs
       .map((docSnap) => ({
         id: docSnap.id,
@@ -105,6 +105,7 @@ export async function GET() {
       : new Date();
 
   const itemsXml = blogs
+    .slice(0, 25)
     .map((blog) => {
       const slug = blog.slug || blog.id;
       const blogUrl = `${SITE_URL}/blog/${encodeURIComponent(slug)}`;
@@ -181,9 +182,9 @@ ${itemsXml}
     status: 200,
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=14400, stale-while-revalidate=1800",
-      "CDN-Cache-Control": "public, s-maxage=14400, stale-while-revalidate=1800",
-      "Vercel-CDN-Cache-Control": "public, s-maxage=14400, stale-while-revalidate=1800",
+      "Cache-Control": "public, s-maxage=43200, stale-while-revalidate=3600",
+      "CDN-Cache-Control": "public, s-maxage=43200, stale-while-revalidate=3600",
+      "Vercel-CDN-Cache-Control": "public, s-maxage=43200, stale-while-revalidate=3600",
     },
   });
 }

@@ -157,6 +157,16 @@ const nextConfig = {
         destination: "/documentation-compliance/fssai-license",
         permanent: true,
       },
+      {
+        source: "/apple-touch-icon.png",
+        destination: "/favican.png",
+        permanent: true,
+      },
+      {
+        source: "/apple-touch-icon-precomposed.png",
+        destination: "/favican.png",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

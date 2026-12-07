@@ -2,10 +2,12 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { addEnquiry } from "@/lib/enquiryService";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 export default function ContactSlideForm({ open, onClose }) {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
@@ -13,26 +15,57 @@ export default function ContactSlideForm({ open, onClose }) {
     service: "",
     agreed: false,
   });
+  const shield = useSpamShield({ requireMath: true });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.agreed) return alert("Please agree to terms");
+    setErrorMsg("");
+    if (!formData.agreed) {
+      setErrorMsg("Please agree to the terms and conditions.");
+      return;
+    }
 
-    setLoading(true);
-    try {
-      await addEnquiry({
+    const check = shield.verifyBeforeSubmit(
+      {
         name: formData.name,
         mobile: formData.mobile,
         email: formData.email,
-        message: formData.service,
-        source: "Sidebar-Floating",
-      });
+      },
+      { requireEmail: true, minDelayMs: 1200 }
+    );
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSubmitted(true);
+        shield.resetShield();
+        setTimeout(() => {
+          setSubmitted(false);
+          setFormData({ name: "", mobile: "", email: "", service: "", agreed: false });
+          onClose();
+        }, 2500);
+        return;
+      }
+      setErrorMsg(check.reason);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await addEnquiry(
+        shield.attachMeta({
+          name: formData.name,
+          mobile: check.cleanedPhone || formData.mobile,
+          email: check.cleanedEmail || formData.email,
+          message: formData.service,
+          source: "Sidebar-Floating",
+        })
+      );
 
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("track", "Lead");
       }
 
       setSubmitted(true);
+      shield.resetShield();
       setTimeout(() => {
         setSubmitted(false);
         setFormData({
@@ -45,7 +78,17 @@ export default function ContactSlideForm({ open, onClose }) {
         onClose();
       }, 3000);
     } catch (error) {
-      console.error("Submission error", error);
+      if (shield.isBlockedError(error)) {
+        if (error.silentDrop) {
+          setSubmitted(true);
+          shield.resetShield();
+        } else {
+          setErrorMsg(error.userMessage);
+        }
+      } else {
+        console.error("Submission error", error);
+        setErrorMsg("Unable to submit enquiry right now.");
+      }
     } finally {
       setLoading(false);
     }
@@ -87,11 +130,12 @@ export default function ContactSlideForm({ open, onClose }) {
               </div>
               <h3 className="text-lg font-bold text-white">Thank You!</h3>
               <p className="text-sm text-gray-400">
-                We'll get back to you soon.
+                We&apos;ll get back to you soon.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="relative space-y-3.5">
+              <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
               <input
                 type="text"
                 placeholder="Full Name"
@@ -146,6 +190,14 @@ export default function ContactSlideForm({ open, onClose }) {
                   I agree to the terms and conditions.
                 </span>
               </label>
+
+              <HumanMathCheck shield={shield} dark compact />
+
+              {errorMsg && (
+                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-2.5 py-1.5">
+                  {errorMsg}
+                </p>
+              )}
 
               <button
                 type="submit"

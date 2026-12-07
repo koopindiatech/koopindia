@@ -25,6 +25,7 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { addEnquiry } from "@/lib/enquiryService";
 import { FSSAI_CITIES_LIST } from "@/lib/fssaiRegistrationCities";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 export default function FssaiRegistrationCityClient({ city }) {
   const [formData, setFormData] = useState({
@@ -57,13 +58,29 @@ export default function FssaiRegistrationCityClient({ city }) {
   const [activeTab, setActiveTab] = useState("basic");
   const [openFaq, setOpenFaq] = useState(null);
 
-  const processSubmission = async (dataPayload) => {
+  const heroShield = useSpamShield({ requireMath: true });
+  const midShield = useSpamShield({ requireMath: true });
+  const modalShield = useSpamShield({ requireMath: true });
+
+  const processSubmission = async (dataPayload, shield) => {
+    const check = shield.verifyBeforeSubmit(dataPayload);
+    if (!check.ok) {
+      if (check.silentDrop) {
+        return { id: "KI-RECEIVED", silentBlocked: true };
+      }
+      alert(check.reason);
+      return null;
+    }
+
+    const cleanPhone = check.cleanedPhone || dataPayload.phone;
+    const cleanEmail = check.cleanedEmail || dataPayload.email || "";
+
     // 1. Save in "enquiries" collection (exact same as Popup Modal EnquiryForm)
-    const id = await addEnquiry({
+    const id = await addEnquiry(shield.attachMeta({
       name: dataPayload.name,
-      phone: dataPayload.phone,
-      mobile: dataPayload.phone,
-      email: dataPayload.email || "",
+      phone: cleanPhone,
+      mobile: cleanPhone,
+      email: cleanEmail,
       company: `${dataPayload.name} (${dataPayload.licenseType})`,
       city: dataPayload.city || city.name,
       state: city.state,
@@ -71,7 +88,7 @@ export default function FssaiRegistrationCityClient({ city }) {
       category: "FSSAI License",
       requirements: `City: ${city.name} | License: ${dataPayload.licenseType} | Notes: ${dataPayload.message || "Quick FSSAI Lead"}`,
       source: `fssai_registration_${city.slug}`,
-    });
+    }));
 
     // 2. Also mirror in "leads" collection so CRM shows it in all views
     try {
@@ -80,9 +97,9 @@ export default function FssaiRegistrationCityClient({ city }) {
         name: dataPayload.name,
         displayName: dataPayload.name,
         company: `${dataPayload.name} (${dataPayload.licenseType})`,
-        phone: dataPayload.phone,
-        mobile: dataPayload.phone,
-        email: dataPayload.email || "",
+        phone: cleanPhone,
+        mobile: cleanPhone,
+        email: cleanEmail,
         city: dataPayload.city || city.name,
         state: city.state,
         service: "FSSAI License",
@@ -107,7 +124,7 @@ export default function FssaiRegistrationCityClient({ city }) {
       });
     }
 
-    return id;
+    return { id, silentBlocked: false };
   };
 
   const handleSubmit = async (e) => {
@@ -118,12 +135,14 @@ export default function FssaiRegistrationCityClient({ city }) {
     }
     setSubmitting(true);
     try {
-      const id = await processSubmission(formData);
-      setEnquiryId(id);
+      const res = await processSubmission(formData, heroShield);
+      if (!res) return;
+      setEnquiryId(res.id);
       setSubmitted(true);
+      heroShield.resetShield();
     } catch (err) {
       console.error("Error submitting FSSAI lead:", err);
-      alert("Something went wrong. Please call or WhatsApp us directly.");
+      alert(err?.userMessage || "Something went wrong. Please call or WhatsApp us directly.");
     } finally {
       setSubmitting(false);
     }
@@ -137,17 +156,19 @@ export default function FssaiRegistrationCityClient({ city }) {
     }
     setMidSubmitting(true);
     try {
-      const id = await processSubmission({
+      const res = await processSubmission({
         ...midForm,
         city: city.name,
         email: "",
         message: "Mid-page quick FSSAI callback request",
-      });
-      setEnquiryId(id);
+      }, midShield);
+      if (!res) return;
+      setEnquiryId(res.id);
       setMidSubmitted(true);
+      midShield.resetShield();
     } catch (err) {
       console.error("Error submitting mid FSSAI lead:", err);
-      alert("Something went wrong. Please call or WhatsApp us directly.");
+      alert(err?.userMessage || "Something went wrong. Please call or WhatsApp us directly.");
     } finally {
       setMidSubmitting(false);
     }
@@ -164,6 +185,7 @@ export default function FssaiRegistrationCityClient({ city }) {
       setFormData((prev) => ({ ...prev, licenseType: selectedLicense }));
     }
     setModalSubmitted(false);
+    modalShield.resetShield();
     setQuickModalOpen(true);
   };
 
@@ -175,16 +197,18 @@ export default function FssaiRegistrationCityClient({ city }) {
     }
     setModalSubmitting(true);
     try {
-      const id = await processSubmission({
+      const res = await processSubmission({
         ...modalForm,
         city: city.name,
         message: `Quick Modal FSSAI CTA (${modalForm.licenseType})`,
-      });
-      setEnquiryId(id);
+      }, modalShield);
+      if (!res) return;
+      setEnquiryId(res.id);
       setModalSubmitted(true);
+      modalShield.resetShield();
     } catch (err) {
       console.error("Error submitting FSSAI modal lead:", err);
-      alert("Something went wrong. Please call us directly.");
+      alert(err?.userMessage || "Something went wrong. Please call us directly.");
     } finally {
       setModalSubmitting(false);
     }
@@ -321,7 +345,8 @@ export default function FssaiRegistrationCityClient({ city }) {
                     </a>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-3.5">
+                  <form onSubmit={handleSubmit} className="space-y-3.5 relative">
+                    <HoneypotField value={heroShield.hpValue} onChange={heroShield.setHpValue} />
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
                         Full Name / Business Name <span className="text-orange-500">*</span>
@@ -397,6 +422,8 @@ export default function FssaiRegistrationCityClient({ city }) {
                         className="w-full text-xs px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl outline-none text-slate-800 font-semibold"
                       />
                     </div>
+
+                    <HumanMathCheck shield={heroShield} compact />
 
                     <button
                       type="submit"
@@ -540,7 +567,7 @@ export default function FssaiRegistrationCityClient({ city }) {
                   Brand Trademark →
                 </Link>
                 <span className="text-slate-300">|</span>
-                <Link href={`/company-registration/${city.slug}`} className="text-orange-600 hover:underline">
+                <Link href={`/company-registration/${city.slug}`} prefetch={false} className="text-orange-600 hover:underline">
                   Company Reg in {city.name} →
                 </Link>
               </div>
@@ -780,7 +807,8 @@ export default function FssaiRegistrationCityClient({ city }) {
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleMidSubmit} className="space-y-3">
+                  <form onSubmit={handleMidSubmit} className="space-y-3 relative">
+                    <HoneypotField value={midShield.hpValue} onChange={midShield.setHpValue} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         type="text"
@@ -818,6 +846,7 @@ export default function FssaiRegistrationCityClient({ city }) {
                         {midSubmitting ? "Submitting..." : "Get Call Back ➔"}
                       </button>
                     </div>
+                    <HumanMathCheck shield={midShield} dark compact />
                   </form>
                 )}
               </div>
@@ -1094,7 +1123,8 @@ export default function FssaiRegistrationCityClient({ city }) {
                   </p>
                 </div>
 
-                <form onSubmit={handleModalSubmit} className="space-y-3">
+                <form onSubmit={handleModalSubmit} className="space-y-3 relative">
+                  <HoneypotField value={modalShield.hpValue} onChange={modalShield.setHpValue} />
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Full Name / Business Name <span className="text-orange-500">*</span>
@@ -1151,6 +1181,8 @@ export default function FssaiRegistrationCityClient({ city }) {
                       <option>Renewal / Modify</option>
                     </select>
                   </div>
+
+                  <HumanMathCheck shield={modalShield} compact />
 
                   <button
                     type="submit"

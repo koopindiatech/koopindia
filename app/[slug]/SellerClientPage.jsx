@@ -1,10 +1,12 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { db } from "../../lib/firebase";
 import { collection, query, where, getDocs, getDoc, updateDoc, doc, increment, addDoc, serverTimestamp } from "firebase/firestore";
 import { getCurrentUser } from "../adminpanel/lib/auth";
 import { checkBuyerToSellerAccess, KOOP_SUPPORT_PHONE } from "../../lib/categoryAccess";
+import { validateLeadSubmission, recordSuccessfulSubmission } from "../../lib/spamGuard";
 
 const ini = (n = "") => n.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
 const SOCIAL_ICONS = {
@@ -146,7 +148,7 @@ export default function SellerClientPage({ initialSeller }) {
       <div className="text-center space-y-3">
         <div className="text-5xl">🏪</div>
         <h1 className="text-xl font-black text-gray-800">Page Not Found</h1>
-        <a href="/" className="inline-block bg-green-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">Back to Koop India</a>
+        <Link href="/" className="inline-block bg-green-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">Back to Koop India</Link>
       </div>
     </div>
   );
@@ -235,10 +237,23 @@ export default function SellerClientPage({ initialSeller }) {
   /* ── Save contact form lead to Firestore ── */
   const onSubmit = async (e) => {
     e.preventDefault();
+    const check = validateLeadSubmission(contactForm, { minDelayMs: 1200 });
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setContactSuccess(true);
+        setContactForm({ name: "", phone: "", email: "", subject: "", message: "" });
+        return;
+      }
+      alert(check.reason);
+      return;
+    }
+
     setContactSubmitting(true);
     try {
       await addDoc(collection(db, "leads"), {
         ...contactForm,
+        phone: check.cleanedPhone || contactForm.phone,
+        email: check.cleanedEmail || contactForm.email,
         sellerSlug: slug,
         sellerName: seller.name,
         source: "contact_page",
@@ -246,6 +261,7 @@ export default function SellerClientPage({ initialSeller }) {
         status: "New",
         createdAt: serverTimestamp(),
       });
+      recordSuccessfulSubmission(check.cleanedPhone, check.cleanedEmail);
       setContactSuccess(true);
       setContactForm({ name: "", phone: "", email: "", subject: "", message: "" });
     } catch (err) {
@@ -267,10 +283,23 @@ export default function SellerClientPage({ initialSeller }) {
   /* ── Save popup inquiry lead to Firestore ── */
   const onInquirySubmit = async (e) => {
     e.preventDefault();
+    const check = validateLeadSubmission(inquiryForm, { minDelayMs: 1200 });
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setInquirySuccess(true);
+        setInquiryForm({ name: "", phone: "", email: "", message: "" });
+        return;
+      }
+      alert(check.reason);
+      return;
+    }
+
     setInquirySubmitting(true);
     try {
       await addDoc(collection(db, "leads"), {
         ...inquiryForm,
+        phone: check.cleanedPhone || inquiryForm.phone,
+        email: check.cleanedEmail || inquiryForm.email,
         sellerSlug: slug,
         sellerName: seller.name,
         productName: inquiryProd?.name || "",
@@ -280,6 +309,7 @@ export default function SellerClientPage({ initialSeller }) {
         status: "New",
         createdAt: serverTimestamp(),
       });
+      recordSuccessfulSubmission(check.cleanedPhone, check.cleanedEmail);
       setInquirySuccess(true);
       setInquiryForm({ name: "", phone: "", email: "", message: "" });
     } catch (err) {
@@ -293,14 +323,30 @@ export default function SellerClientPage({ initialSeller }) {
   /* ── Save wholesale popup inquiry lead to Firestore ── */
   const onWholesaleSubmit = async (e, selProdLocal) => {
     e.preventDefault();
-    setWsSubmitting(true);
     const data = new FormData(e.target);
+    const payload = {
+      name: data.get("name"),
+      phone: data.get("phone"),
+      email: data.get("email"),
+      message: data.get("message"),
+    };
+    const check = validateLeadSubmission(payload, { minDelayMs: 1200 });
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setWsSuccess(true);
+        e.target.reset();
+        return;
+      }
+      alert(check.reason);
+      return;
+    }
+
+    setWsSubmitting(true);
     try {
       await addDoc(collection(db, "leads"), {
-        name: data.get("name"),
-        phone: data.get("phone"),
-        email: data.get("email"),
-        message: data.get("message"),
+        ...payload,
+        phone: check.cleanedPhone || payload.phone,
+        email: check.cleanedEmail || payload.email,
         sellerSlug: slug,
         sellerName: seller.name,
         productName: selProdLocal?.name || "",
@@ -310,6 +356,7 @@ export default function SellerClientPage({ initialSeller }) {
         status: "New",
         createdAt: serverTimestamp(),
       });
+      recordSuccessfulSubmission(check.cleanedPhone, check.cleanedEmail);
       setWsSuccess(true);
       e.target.reset();
     } catch (err) {
@@ -640,7 +687,7 @@ export default function SellerClientPage({ initialSeller }) {
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-black opacity-10 rounded-full blur-2xl translate-y-1/3 -translate-x-1/4"></div>
                 
                 <div className="flex-1 relative z-10 text-center md:text-left">
-                  <p className="text-xs font-black uppercase tracking-[0.25em] mb-3" style={{ color: sc }}>Let's Talk</p>
+                  <p className="text-xs font-black uppercase tracking-[0.25em] mb-3" style={{ color: sc }}>Let&apos;s Talk</p>
                   <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4 leading-[1.15]" style={{ fontFamily: "Georgia, serif" }}>
                     Looking for a reliable<br/>
                     <span className="opacity-70">partner?</span>
@@ -907,7 +954,7 @@ export default function SellerClientPage({ initialSeller }) {
             <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16">
               <div className="text-center mb-14">
                 <p className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: pc }}>Get In Touch</p>
-                <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">We'd love to hear from you</h2>
+                <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">We&apos;d love to hear from you</h2>
                 <p className="text-gray-500 text-base max-w-xl mx-auto">Reach out to us for any inquiries, partnerships, or distributor opportunities.</p>
               </div>
 
@@ -1056,13 +1103,13 @@ export default function SellerClientPage({ initialSeller }) {
 
                 <div className="lg:col-span-3 bg-white p-6 sm:p-10">
                   <h3 className="font-black text-gray-900 text-2xl mb-1">Send Us a Message</h3>
-                  <p className="text-gray-400 text-sm mb-8">We'll get back to you within 24 hours.</p>
+                  <p className="text-gray-400 text-sm mb-8">We&apos;ll get back to you within 24 hours.</p>
 
                   {contactSuccess ? (
                     <div className="flex flex-col items-center justify-center py-16 text-center">
                       <div className="text-5xl mb-4">✅</div>
                       <h4 className="text-xl font-black text-gray-900 mb-2">Message Sent!</h4>
-                      <p className="text-gray-500 text-sm mb-6">Thank you for reaching out. We'll get back to you soon.</p>
+                      <p className="text-gray-500 text-sm mb-6">Thank you for reaching out. We&apos;ll get back to you soon.</p>
                       <button onClick={() => setContactSuccess(false)} className="px-6 py-2.5 rounded-xl font-bold text-sm text-white cursor-pointer" style={{ backgroundColor: pc }}>Send Another</button>
                     </div>
                   ) : (
@@ -1255,7 +1302,7 @@ export default function SellerClientPage({ initialSeller }) {
                           )}
                           {selProd.whyChoose && (
                             <div>
-                              <h3 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "Georgia, serif" }}>Why You'll Love It</h3>
+                              <h3 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "Georgia, serif" }}>Why You&apos;ll Love It</h3>
                               <p className="text-gray-600 leading-relaxed mb-4">{selProd.whyChoose}</p>
                             </div>
                           )}
@@ -1431,7 +1478,7 @@ export default function SellerClientPage({ initialSeller }) {
                           <div className="flex flex-col items-center justify-center py-8 text-center bg-white rounded-xl shadow-sm border border-gray-100">
                             <div className="text-5xl mb-4">✅</div>
                             <h4 className="text-xl font-black text-gray-900 mb-2">Inquiry Sent!</h4>
-                            <p className="text-gray-500 text-sm mb-5">Thank you! We'll contact you soon regarding {selProd.name}.</p>
+                            <p className="text-gray-500 text-sm mb-5">Thank you! We&apos;ll contact you soon regarding {selProd.name}.</p>
                             <button onClick={() => setWsSuccess(false)}
                               className="px-5 py-2.5 rounded-xl font-bold text-sm text-white cursor-pointer transition-all hover:opacity-90" style={{ backgroundColor: pc }}>Send Another</button>
                           </div>
@@ -1527,7 +1574,7 @@ export default function SellerClientPage({ initialSeller }) {
               © {new Date().getFullYear()} {seller.name}. All rights reserved.
             </div>
             <div className="text-[11px] font-bold">
-              <a href="/" className="opacity-70 hover:opacity-100 transition px-3 py-1.5 rounded-lg bg-black/5">{fCopy}</a>
+              <Link href="/" className="opacity-70 hover:opacity-100 transition px-3 py-1.5 rounded-lg bg-black/5">{fCopy}</Link>
             </div>
           </div>
         </div>
@@ -1541,7 +1588,7 @@ export default function SellerClientPage({ initialSeller }) {
                         <div className="px-6 py-4 flex items-center justify-between" style={{ backgroundColor: pc }}>
               <div>
                 <h3 className="text-white font-black text-lg">{inquiryProd ? `Inquiry: ${inquiryProd.name}` : 'Send Inquiry'}</h3>
-                <p className="text-white/70 text-xs mt-0.5">We'll get back to you within 24 hours</p>
+                <p className="text-white/70 text-xs mt-0.5">We&apos;ll get back to you within 24 hours</p>
               </div>
               <button onClick={() => setShowInquiryPopup(false)}
                 className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition cursor-pointer">✕</button>
@@ -1551,7 +1598,7 @@ export default function SellerClientPage({ initialSeller }) {
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <div className="text-5xl mb-4">✅</div>
                   <h4 className="text-xl font-black text-gray-900 mb-2">Inquiry Sent!</h4>
-                  <p className="text-gray-500 text-sm mb-5">Thank you! We'll contact you soon{inquiryProd ? ` regarding ${inquiryProd.name}` : ''}.</p>
+                  <p className="text-gray-500 text-sm mb-5">Thank you! We&apos;ll contact you soon{inquiryProd ? ` regarding ${inquiryProd.name}` : ''}.</p>
                   <div className="flex gap-3">
                     <button onClick={() => { setInquirySuccess(false); setInquiryForm({ name: '', phone: '', email: '', message: '' }); }}
                       className="px-5 py-2.5 rounded-xl font-bold text-sm border border-gray-200 hover:bg-gray-50 cursor-pointer">Send Another</button>

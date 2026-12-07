@@ -2,18 +2,25 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { db } from "../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import {
+  isJunkOrScannerSlug,
+  sanitizeSsrValue,
+  getStaticSlugsForCollection,
+} from "../../lib/ssrUtils";
 import SellerClientPage from "./SellerClientPage";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  return getStaticSlugsForCollection("sellers", { max: 50, excludeReservedRoot: true });
 }
 
-const ASSET_EXT_REGEX = /\.(png|jpe?g|gif|webp|svg|ico|css|js|map|json|xml|txt|php|html|env|woff2?|ttf)$/i;
 const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
 const getSellerBySlug = cache(async (slug) => {
+  if (isJunkOrScannerSlug(slug)) {
+    return { seller: null, querySucceeded: true };
+  }
   try {
     const q = query(collection(db, "sellers"), where("slug", "==", slug));
     const snap = await getDocs(q);
@@ -28,25 +35,11 @@ const getSellerBySlug = cache(async (slug) => {
   }
 });
 
-function serialize(obj) {
-  if (obj === null || obj === undefined) return obj;
-  if (typeof obj === "string") {
-    return obj.startsWith("data:") && obj.length > 50000 ? "" : obj;
-  }
-  if (typeof obj !== "object") return obj;
-  // Firestore Timestamp has seconds + nanoseconds
-  if (typeof obj.toMillis === "function") return obj.toMillis();
-  if (Array.isArray(obj)) return obj.map(serialize);
-  return Object.fromEntries(
-    Object.entries(obj).map(([k, v]) => [k, serialize(v)])
-  );
-}
-
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const { slug } = resolvedParams || {};
 
-  if (!slug || ASSET_EXT_REGEX.test(slug)) {
+  if (isJunkOrScannerSlug(slug)) {
     return {
       title: "Page Not Found | Koop India",
       robots: { index: false, follow: false },
@@ -92,7 +85,7 @@ export default async function SellerPage({ params }) {
   const resolvedParams = await params;
   const { slug } = resolvedParams || {};
 
-  if (!slug || ASSET_EXT_REGEX.test(slug)) {
+  if (isJunkOrScannerSlug(slug)) {
     notFound();
   }
 
@@ -102,13 +95,53 @@ export default async function SellerPage({ params }) {
   if (data) {
     const directUrl = (u) => u;
 
+    // Pick only public storefront fields (omits internal CRM/admin fields & shrinks SSR/RSC payload size)
     const raw = {
       id: data.id,
-      ...data,
-      password: "",
+      slug: data.slug || slug,
+      profileId: data.profileId || "",
+      name: data.name || "",
+      companyName: data.companyName || "",
+      tagline: data.tagline || "",
+      category: data.category || "",
+      subcategory: data.subcategory || "",
+      productCategories: Array.isArray(data.productCategories) ? data.productCategories : [],
+      natureOfBusiness: data.natureOfBusiness || "",
+      businessType: data.businessType || "",
+      establishmentYear: data.establishmentYear || "",
+      employees: data.employees || "",
+      city: data.city || "",
+      state: data.state || "",
+      pincode: data.pincode || "",
+      address: data.address || "",
+      country: data.country || "",
+      gstNumber: data.gstNumber || "",
+      fssaiNumber: data.fssaiNumber || "",
+      isoNumber: data.isoNumber || "",
+      msmeNumber: data.msmeNumber || "",
+      rating: data.rating || "",
+      reviewCount: data.reviewCount || "",
+      primaryColor: data.primaryColor || "",
+      secondaryColor: data.secondaryColor || "",
+      status: data.status || "",
+      isFeatured: Boolean(data.isFeatured),
+      aboutText: data.aboutText || "",
+      description: data.description || "",
+      aboutHtml: data.aboutHtml || "",
+      contactName: data.contactName || data.contact || "",
+      contactRole: data.contactRole || "",
+      phone: data.phone || "",
+      email: data.email || "",
+      whatsapp: data.whatsapp || "",
+      website: data.website || "",
+      mapEmbedUrl: data.mapEmbedUrl || "",
+      whyUs: Array.isArray(data.whyUs) ? data.whyUs : [],
+      stats: Array.isArray(data.stats) ? data.stats : [],
+      socialLinks: data.socialLinks || {},
       logoUrl: directUrl(data.logoUrl),
       heroBannerUrl: directUrl(data.heroBannerUrl),
       bannerUrl: directUrl(data.bannerUrl),
+      homeBannerUrl: directUrl(data.homeBannerUrl),
       aboutImageUrl: directUrl(data.aboutImageUrl),
       contactBannerUrl: directUrl(data.contactBannerUrl),
       heroBanners: (Array.isArray(data.heroBanners) ? data.heroBanners : []).map((b) =>
@@ -117,9 +150,10 @@ export default async function SellerPage({ params }) {
       products: (Array.isArray(data.products) ? data.products : []).map((p) => ({ ...p, imageUrl: directUrl(p.imageUrl) })),
       certifications: (Array.isArray(data.certifications) ? data.certifications : []).map((c) => ({ ...c, imageUrl: directUrl(c.imageUrl) })),
       infrastructure: (Array.isArray(data.infrastructure) ? data.infrastructure : []).map((i) => ({ ...i, imageUrl: directUrl(i.imageUrl) })),
+      password: "",
     };
 
-    initialSeller = serialize(raw);
+    initialSeller = sanitizeSsrValue(raw, 20000);
   }
 
   if (querySucceeded && !initialSeller) {

@@ -3,6 +3,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { addEnquiry } from "@/lib/enquiryService";
 import { usePathname } from "next/navigation";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 export default function EnquiryModal({ isOpen, onClose }) {
   const [form, setForm] = useState({
@@ -17,20 +18,36 @@ export default function EnquiryModal({ isOpen, onClose }) {
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const pathname = usePathname();
+  const shield = useSpamShield({ requireMath: true });
 
   if (pathname === "/services") return null;
   if (!isOpen) return null;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    if (errorMsg) setErrorMsg("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const check = shield.verifyBeforeSubmit(form, { minDelayMs: 1200 });
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSuccessMsg("Your enquiry has been sent successfully!");
+        setErrorMsg("");
+        setForm({ name: "", company: "", mobile: "", service: "", source: "website" });
+        shield.resetShield();
+        setTimeout(() => { setSuccessMsg(""); onClose(); }, 2500);
+        return;
+      }
+      setErrorMsg(check.reason);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      await addEnquiry(form);
+      await addEnquiry(shield.attachMeta({ ...form, mobile: check.cleanedPhone || form.mobile }));
 
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("track", "Lead");
@@ -38,11 +55,13 @@ export default function EnquiryModal({ isOpen, onClose }) {
 
       setSuccessMsg("Your enquiry has been sent successfully!");
       setErrorMsg("");
+      shield.resetShield();
       setForm({
         name: "",
         company: "",
         mobile: "",
         service: "",
+        source: "website",
       });
 
       setTimeout(() => {
@@ -50,8 +69,18 @@ export default function EnquiryModal({ isOpen, onClose }) {
         onClose();
       }, 3000);
     } catch (error) {
-      console.error(error);
-      setErrorMsg("Something went wrong. Please try again!");
+      if (shield.isBlockedError(error)) {
+        if (error.silentDrop) {
+          setSuccessMsg("Your enquiry has been sent successfully!");
+          shield.resetShield();
+          setTimeout(() => { setSuccessMsg(""); onClose(); }, 2500);
+        } else {
+          setErrorMsg(error.userMessage);
+        }
+      } else {
+        console.error(error);
+        setErrorMsg("Something went wrong. Please try again!");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -140,7 +169,8 @@ export default function EnquiryModal({ isOpen, onClose }) {
             </div>
           )}
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form className="relative space-y-4" onSubmit={handleSubmit}>
+            <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
             <input
               type="text"
               name="name"
@@ -200,6 +230,8 @@ export default function EnquiryModal({ isOpen, onClose }) {
               <option value="ISO Certification">ISO Certification</option>
               <option value="Other Services">Other Services</option>
             </select>
+
+            <HumanMathCheck shield={shield} compact />
 
             <button
               type="submit"

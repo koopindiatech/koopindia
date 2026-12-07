@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { addEnquiry } from "@/lib/enquiryService";
 import { AlertCircle } from "lucide-react";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 const categories = [
   {
@@ -307,27 +308,63 @@ function EnquiryForm({
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const shield = useSpamShield({ requireMath: true });
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true);
-    try {
-      const id = await addEnquiry({
+
+    const check = shield.verifyBeforeSubmit(
+      {
         name: form.name,
         email: form.email,
         mobile: form.mobile,
         city: form.city,
         company: form.company,
-        services: form.services,
-        message: form.message,
-        source: "services-page",
-      });
+      },
+      { requireEmail: true }
+    );
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSubmittedId("KI-RECEIVED");
+        setSubmitted(true);
+        shield.resetShield();
+        return;
+      }
+      setError(check.reason);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const id = await addEnquiry(
+        shield.attachMeta({
+          name: form.name,
+          email: check.cleanedEmail || form.email,
+          mobile: check.cleanedPhone || form.mobile,
+          city: form.city,
+          company: form.company,
+          services: form.services,
+          message: form.message,
+          source: "services-page",
+        })
+      );
       setSubmittedId(id);
       setSubmitted(true);
+      shield.resetShield();
     } catch (err) {
-      console.error("Enquiry submission error:", err);
-      setError("Something went wrong. Please try again.");
+      if (shield.isBlockedError(err)) {
+        if (err.silentDrop) {
+          setSubmittedId("KI-RECEIVED");
+          setSubmitted(true);
+          shield.resetShield();
+        } else {
+          setError(err.userMessage);
+        }
+      } else {
+        console.error("Enquiry submission error:", err);
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -386,7 +423,8 @@ function EnquiryForm({
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="bg-white px-6 py-6 space-y-3">
+        <form onSubmit={handleSubmit} className="relative bg-white px-6 py-6 space-y-3">
+          <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
           {/* ── SERVICE MULTI-SELECT — softer highlight ── */}
           <div className="rounded-xl border border-orange-200 bg-gray-50 p-3 space-y-2">
             <p className="text-xs font-semibold text-orange-500 flex items-center gap-1.5">
@@ -497,6 +535,8 @@ function EnquiryForm({
               <span>{error}</span>
             </div>
           )}
+
+          <HumanMathCheck shield={shield} compact />
 
           <button
             type="submit"
@@ -871,7 +911,7 @@ export default function ServicesPage() {
                     ))}
                 </div>
                 <p className="text-gray-500 text-xs leading-relaxed flex-1 mb-3 line-clamp-4">
-                  "{r.quote}"
+                  &ldquo;{r.quote}&rdquo;
                 </p>
                 <div className="border-t border-gray-100 mb-3" />
                 <div className="flex items-center gap-2">

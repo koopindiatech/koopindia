@@ -1,26 +1,17 @@
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
+import { sanitizeSsrValue, getStaticSlugsForCollection } from "@/lib/ssrUtils";
 import BlogDetailClient from "./BlogDetailClient";
 
-export const revalidate = 43200;
+export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  return getStaticSlugsForCollection("blogs", { max: 50 });
 }
 
 const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
-
-function serialize(obj) {
-  if (obj === null || obj === undefined) return obj;
-  if (typeof obj !== "object") return obj;
-  if (typeof obj.toMillis === "function") return obj.toMillis();
-  if (typeof obj.toDate === "function") return obj.toDate().toISOString();
-  if (Array.isArray(obj)) return obj.map(serialize);
-  return Object.fromEntries(
-    Object.entries(obj).map(([k, v]) => [k, serialize(v)])
-  );
-}
 
 const getBlogBySlug = cache(async (slug) => {
   if (!slug) return null;
@@ -109,7 +100,7 @@ export async function generateMetadata({ params }) {
 async function getRelatedBlogs(currentSlug, currentCategories = []) {
   if (!currentSlug) return [];
   try {
-    const q = query(collection(db, "blogs"), limit(12));
+    const q = query(collection(db, "blogs"), limit(6));
     const qSnap = await getDocs(q);
     if (qSnap.empty) return [];
 
@@ -145,10 +136,14 @@ export default async function BlogDetailPage({ params }) {
   const { slug } = resolvedParams || {};
 
   const rawBlog = await getBlogBySlug(slug);
-  const serializedBlog = serialize(rawBlog);
+  if (!rawBlog) {
+    notFound();
+  }
+
+  const serializedBlog = sanitizeSsrValue(rawBlog, 16000);
 
   const rawRelated = await getRelatedBlogs(slug, rawBlog?.categories || []);
-  const serializedRelated = serialize(rawRelated);
+  const serializedRelated = sanitizeSsrValue(rawRelated, 16000);
 
   return (
     <BlogDetailClient

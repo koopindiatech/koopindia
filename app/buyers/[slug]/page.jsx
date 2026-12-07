@@ -1,15 +1,15 @@
 import { cache } from "react";
 import { db } from "../../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import { maskBuyerName, getBuyerInitials, maskTextWithBuyerName } from "../../../lib/categoryAccess";
+import { sanitizeSsrValue, getStaticSlugsForCollection } from "../../../lib/ssrUtils";
 import BuyerClientPage from "./BuyerClientPage";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  return getStaticSlugsForCollection("buyers", { max: 50 });
 }
-
-const isHttpUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 
 const getBuyerBySlug = cache(async (slug) => {
   if (!slug) return null;
@@ -26,50 +26,30 @@ const getBuyerBySlug = cache(async (slug) => {
   return null;
 });
 
-function serialize(obj) {
-  if (obj === null || obj === undefined) return obj;
-  if (typeof obj === "string") {
-    return obj.startsWith("data:") && obj.length > 50000 ? "" : obj;
-  }
-  if (typeof obj !== "object") return obj;
-  if (typeof obj.toMillis === "function") return obj.toMillis();
-  if (Array.isArray(obj)) return obj.map(serialize);
-  return Object.fromEntries(
-    Object.entries(obj).map(([k, v]) => [k, serialize(v)])
-  );
-}
-
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const { slug } = resolvedParams;
   
   const data = await getBuyerBySlug(slug);
   if (data) {
-    const displayName = data.buyerName || data.companyName || "Buyer";
-    const rawDesc = data.about || data.aboutCompany || `View ${displayName}'s buyer profile on Koop India. See their distribution network, sourcing requirements, and partner with them.`;
-    const description = rawDesc
-      .replace(/<[^>]*>/g, "")
-      .replace(/&nbsp;|\u00A0/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 160);
-    const images = [data.logoUrl, data.coverImageUrl || data.coverUrl].filter(isHttpUrl);
+    const rawName = data.buyerName || data.companyName || "Buyer";
+    const maskedName = maskBuyerName(rawName);
+    const locationText = [data.city, data.state].filter(Boolean).join(", ") || "India";
+    const description = `Connect with verified ${data.businessType || "B2B"} buyer (${maskedName}) in ${locationText} on Koop India. Login to view complete buyer identity, sourcing requirements, and contact details.`;
     return {
-      title: `${displayName} | Koop India Buyer`,
+      title: `${maskedName} — ${data.businessType || "Buyer"} in ${locationText} | Koop India Buyer`,
       description: description,
       alternates: {
         canonical: `https://www.koopindia.com/buyers/${slug}`,
       },
       openGraph: {
-        title: displayName,
+        title: `${maskedName} | Koop India Buyer`,
         description: description,
-        images: images.length > 0 ? images : [],
       },
       twitter: {
         card: "summary_large_image",
-        title: displayName,
+        title: `${maskedName} | Koop India Buyer`,
         description: description,
-        images: images.length > 0 ? images : undefined,
       },
     };
   }
@@ -85,27 +65,76 @@ export default async function BuyerPage({ params }) {
   const data = await getBuyerBySlug(slug);
 
   if (data) {
-    const cleanAbout = data.about ? data.about.replace(/&nbsp;|\u00A0/g, " ") : "";
+    const rawAbout = data.about ? data.about.replace(/&nbsp;|\u00A0/g, " ") : "";
+    const rawName = data.buyerName || data.companyName || "Buyer";
+    const cleanAbout = maskTextWithBuyerName(rawAbout, rawName);
+    const maskedName = maskBuyerName(rawName);
+    const buyerInitials = getBuyerInitials(rawName);
 
-    // Sanitize sensitive credentials and contact numbers so they are NEVER leaked in initial SSR HTML payload to unlisted visitors/crawlers
+    // Sanitize & pick only public buyer metadata so complete name, contact info, and admin fields are NEVER leaked or bloated in SSR HTML
     const raw = {
       id: data.id,
-      ...data,
-      password: "", // Never expose password in public page data
-      contactPhone: "", // Protected: dynamically unlocked client-side only for verified listed sellers
+      slug: data.slug || slug,
+      buyerName: maskedName,
+      companyName: maskedName,
+      buyerInitials,
+      tagline: data.tagline || "",
+      businessType: data.businessType || data.buyerType || "",
+      category: data.category || "",
+      subcategory: data.subcategory || "",
+      productCategories: Array.isArray(data.productCategories) ? data.productCategories : [],
+      requirements: data.requirements || [],
+      whyUs: Array.isArray(data.whyUs) ? data.whyUs : [],
+      preferredStates: data.preferredStates || [],
+      city: data.city || "",
+      state: data.state || "",
+      deliveryArea: data.deliveryArea || "",
+      estYear: data.estYear || "",
+      numberOfOutlets: data.numberOfOutlets || "",
+      presence: data.presence || "",
+      investment: data.investment || "",
+      totalInvestmentCapacity: data.totalInvestmentCapacity || "",
+      annualTurnover: data.annualTurnover || "",
+      buyingFrequency: data.buyingFrequency || "",
+      paymentTerms: data.paymentTerms || "",
+      experience: data.experience || "",
+      rating: data.rating || "",
+      reviewCount: data.reviewCount || "",
+      stats: Array.isArray(data.stats) ? data.stats : [],
+      primaryColor: data.primaryColor || "",
+      status: data.status || "",
+      isFeatured: Boolean(data.isFeatured),
+      isVerified: Boolean(data.isVerified),
+      gstVerified: Boolean(data.gstVerified),
+      panVerified: Boolean(data.panVerified),
+      companyVerified: Boolean(data.companyVerified),
+      assignedSellerIds: Array.isArray(data.assignedSellerIds) ? data.assignedSellerIds : [],
+      assignedSellerSlugs: Array.isArray(data.assignedSellerSlugs) ? data.assignedSellerSlugs : [],
+      ownerUid: data.ownerUid || "",
+      about: cleanAbout,
+      contactRole: data.contactRole || data.designation || "",
+      name: "",
+      contactName: "",
+      contactPerson: "",
+      gstNumber: "",
+      panNumber: "",
+      address: "",
+      mapEmbedUrl: "",
+      password: "",
+      contactPhone: "",
       phone: "",
       contactEmail: "",
       email: "",
       whatsapp: "",
-      about: cleanAbout,
-      logoUrl: data.logoUrl,
-      // Support both old 'coverUrl' field and new 'coverImageUrl' field
-      coverImageUrl: data.coverImageUrl || data.coverUrl,
-      contactPhotoUrl: data.contactPhotoUrl,
-      buyersWeWorkWith: (Array.isArray(data.buyersWeWorkWith) ? data.buyersWeWorkWith : []).map((b) => ({ ...b, logoUrl: b.logoUrl })),
+      ownerEmail: "",
+      logoUrl: "",
+      coverImageUrl: "",
+      coverUrl: "",
+      contactPhotoUrl: "",
+      buyersWeWorkWith: [],
     };
 
-    initialBuyer = serialize(raw);
+    initialBuyer = sanitizeSsrValue(raw, 20000);
   }
 
   return <BuyerClientPage initialBuyer={initialBuyer} />;

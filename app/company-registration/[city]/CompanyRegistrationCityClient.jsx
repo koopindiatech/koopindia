@@ -28,6 +28,7 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { addEnquiry } from "@/lib/enquiryService";
 import { CITIES_LIST } from "@/lib/companyRegistrationCities";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 export default function CompanyRegistrationCityClient({ city }) {
   const [formData, setFormData] = useState({
@@ -60,13 +61,29 @@ export default function CompanyRegistrationCityClient({ city }) {
   const [activeTab, setActiveTab] = useState("directors");
   const [openFaq, setOpenFaq] = useState(null);
 
-  const processSubmission = async (dataPayload) => {
+  const heroShield = useSpamShield({ requireMath: true });
+  const midShield = useSpamShield({ requireMath: true });
+  const modalShield = useSpamShield({ requireMath: true });
+
+  const processSubmission = async (dataPayload, shield) => {
+    const check = shield.verifyBeforeSubmit(dataPayload);
+    if (!check.ok) {
+      if (check.silentDrop) {
+        return { id: "KI-RECEIVED", silentBlocked: true };
+      }
+      alert(check.reason);
+      return null;
+    }
+
+    const cleanPhone = check.cleanedPhone || dataPayload.phone;
+    const cleanEmail = check.cleanedEmail || dataPayload.email || "";
+
     // 1. Save in "enquiries" collection (exact same as Popup Modal EnquiryForm)
-    const id = await addEnquiry({
+    const id = await addEnquiry(shield.attachMeta({
       name: dataPayload.name,
-      phone: dataPayload.phone,
-      mobile: dataPayload.phone,
-      email: dataPayload.email || "",
+      phone: cleanPhone,
+      mobile: cleanPhone,
+      email: cleanEmail,
       company: `${dataPayload.name}'s ${dataPayload.companyType}`,
       city: dataPayload.city || city.name,
       state: city.state,
@@ -74,7 +91,7 @@ export default function CompanyRegistrationCityClient({ city }) {
       category: "Company Registration",
       requirements: `City: ${city.name} | Type: ${dataPayload.companyType} | Notes: ${dataPayload.message || "Quick Lead"}`,
       source: `company_registration_${city.slug}`,
-    });
+    }));
 
     // 2. Also save to "leads" collection so CRM shows it in all views
     try {
@@ -83,9 +100,9 @@ export default function CompanyRegistrationCityClient({ city }) {
         name: dataPayload.name,
         displayName: dataPayload.name,
         company: `${dataPayload.name}'s ${dataPayload.companyType}`,
-        phone: dataPayload.phone,
-        mobile: dataPayload.phone,
-        email: dataPayload.email || "",
+        phone: cleanPhone,
+        mobile: cleanPhone,
+        email: cleanEmail,
         city: dataPayload.city || city.name,
         state: city.state,
         service: "Company Registration",
@@ -110,7 +127,7 @@ export default function CompanyRegistrationCityClient({ city }) {
       });
     }
 
-    return id;
+    return { id, silentBlocked: false };
   };
 
   const handleSubmit = async (e) => {
@@ -121,12 +138,14 @@ export default function CompanyRegistrationCityClient({ city }) {
     }
     setSubmitting(true);
     try {
-      const id = await processSubmission(formData);
-      setEnquiryId(id);
+      const res = await processSubmission(formData, heroShield);
+      if (!res) return;
+      setEnquiryId(res.id);
       setSubmitted(true);
+      heroShield.resetShield();
     } catch (err) {
       console.error("Error submitting lead:", err);
-      alert("Something went wrong. Please call or WhatsApp us directly.");
+      alert(err?.userMessage || "Something went wrong. Please call or WhatsApp us directly.");
     } finally {
       setSubmitting(false);
     }
@@ -140,17 +159,19 @@ export default function CompanyRegistrationCityClient({ city }) {
     }
     setMidSubmitting(true);
     try {
-      const id = await processSubmission({
+      const res = await processSubmission({
         ...midForm,
         city: city.name,
         email: "",
         message: "Mid-page quick callback request",
-      });
-      setEnquiryId(id);
+      }, midShield);
+      if (!res) return;
+      setEnquiryId(res.id);
       setMidSubmitted(true);
+      midShield.resetShield();
     } catch (err) {
       console.error("Error submitting mid lead:", err);
-      alert("Something went wrong. Please call or WhatsApp us directly.");
+      alert(err?.userMessage || "Something went wrong. Please call or WhatsApp us directly.");
     } finally {
       setMidSubmitting(false);
     }
@@ -167,6 +188,7 @@ export default function CompanyRegistrationCityClient({ city }) {
       setFormData((prev) => ({ ...prev, companyType: selectedType }));
     }
     setModalSubmitted(false);
+    modalShield.resetShield();
     setQuickModalOpen(true);
   };
 
@@ -178,16 +200,18 @@ export default function CompanyRegistrationCityClient({ city }) {
     }
     setModalSubmitting(true);
     try {
-      const id = await processSubmission({
+      const res = await processSubmission({
         ...modalForm,
         city: city.name,
         message: `Quick Modal CTA (${modalForm.companyType})`,
-      });
-      setEnquiryId(id);
+      }, modalShield);
+      if (!res) return;
+      setEnquiryId(res.id);
       setModalSubmitted(true);
+      modalShield.resetShield();
     } catch (err) {
       console.error("Error submitting modal lead:", err);
-      alert("Something went wrong. Please call us directly.");
+      alert(err?.userMessage || "Something went wrong. Please call us directly.");
     } finally {
       setModalSubmitting(false);
     }
@@ -325,7 +349,8 @@ export default function CompanyRegistrationCityClient({ city }) {
                     </a>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-3.5">
+                  <form onSubmit={handleSubmit} className="space-y-3.5 relative">
+                    <HoneypotField value={heroShield.hpValue} onChange={heroShield.setHpValue} />
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
                         Full Name <span className="text-orange-500">*</span>
@@ -401,6 +426,8 @@ export default function CompanyRegistrationCityClient({ city }) {
                         className="w-full text-xs px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl outline-none text-slate-800 font-semibold"
                       />
                     </div>
+
+                    <HumanMathCheck shield={heroShield} compact />
 
                     <button
                       type="submit"
@@ -905,7 +932,8 @@ export default function CompanyRegistrationCityClient({ city }) {
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleMidSubmit} className="space-y-3">
+                  <form onSubmit={handleMidSubmit} className="space-y-3 relative">
+                    <HoneypotField value={midShield.hpValue} onChange={midShield.setHpValue} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         type="text"
@@ -943,6 +971,7 @@ export default function CompanyRegistrationCityClient({ city }) {
                         {midSubmitting ? "Submitting..." : "Get Call Back ➔"}
                       </button>
                     </div>
+                    <HumanMathCheck shield={midShield} dark compact />
                   </form>
                 )}
               </div>
@@ -1377,7 +1406,8 @@ export default function CompanyRegistrationCityClient({ city }) {
                   </p>
                 </div>
 
-                <form onSubmit={handleModalSubmit} className="space-y-3">
+                <form onSubmit={handleModalSubmit} className="space-y-3 relative">
+                  <HoneypotField value={modalShield.hpValue} onChange={modalShield.setHpValue} />
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Full Name <span className="text-orange-500">*</span>
@@ -1437,6 +1467,8 @@ export default function CompanyRegistrationCityClient({ city }) {
                       <option>Partnership / Sole Prop</option>
                     </select>
                   </div>
+
+                  <HumanMathCheck shield={modalShield} compact />
 
                   <button
                     type="submit"

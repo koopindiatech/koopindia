@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { addEnquiry } from "@/lib/enquiryService";
 import { useModal } from "@/context/ModalContext";
 import { CheckCircle, AlertCircle } from "lucide-react";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 const Page = () => {
   const { onOpenModal } = useModal();
@@ -16,24 +17,51 @@ const Page = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const shield = useSpamShield({ requireMath: true });
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    if (errorMsg) setErrorMsg("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const check = shield.verifyBeforeSubmit(form);
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSuccessMsg("Thank you! Our team will contact you shortly.");
+        setForm({ name: "", mobile: "", company: "", service: "", source: "website" });
+        shield.resetShield();
+        setTimeout(() => setSuccessMsg(""), 5000);
+        return;
+      }
+      setErrorMsg(check.reason);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMsg("");
     try {
-      await addEnquiry(form);
+      await addEnquiry(shield.attachMeta({ ...form, mobile: check.cleanedPhone || form.mobile }));
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("track", "Lead");
       }
       setSuccessMsg("Thank you! Our team will contact you shortly.");
       setForm({ name: "", mobile: "", company: "", service: "", source: "website" });
+      shield.resetShield();
       setTimeout(() => setSuccessMsg(""), 5000);
     } catch (err) {
-      console.error(err);
-      setErrorMsg("Unable to submit inquiry. Please check your connection and try again.");
+      if (shield.isBlockedError(err)) {
+        if (err.silentDrop) {
+          setSuccessMsg("Thank you! Our team will contact you shortly.");
+          shield.resetShield();
+        } else {
+          setErrorMsg(err.userMessage);
+        }
+      } else {
+        console.error(err);
+        setErrorMsg("Unable to submit inquiry. Please check your connection and try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -219,7 +247,8 @@ const Page = () => {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="relative space-y-4">
+                  <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
                   <div className="grid grid-cols-2 gap-4">
                     <input
                       type="text"
@@ -271,6 +300,7 @@ const Page = () => {
                     <option value="Seller Onboarding">Seller Onboarding</option>
                     <option value="Other Services">Other Services</option>
                   </select>
+                  <HumanMathCheck shield={shield} dark />
                   <button
                     type="submit"
                     disabled={isSubmitting}

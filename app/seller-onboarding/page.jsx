@@ -24,6 +24,7 @@ import {
   Phone,
 } from "lucide-react";
 import { useModal } from "@/context/ModalContext";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 // JSON-LD Structured Data Schema
 const schemaData = {
@@ -90,23 +91,50 @@ export default function SellerOnboarding() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const shield = useSpamShield({ requireMath: true });
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    if (errorMsg) setErrorMsg("");
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const check = shield.verifyBeforeSubmit(form);
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSuccessMsg("Thank you! We'll call you back shortly.");
+        setForm({ name: "", mobile: "", company: "", service: "Seller Onboarding", source: "website" });
+        shield.resetShield();
+        setTimeout(() => setSuccessMsg(""), 4000);
+        return;
+      }
+      setErrorMsg(check.reason);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMsg("");
     try {
-      await addEnquiry(form);
+      await addEnquiry(shield.attachMeta({ ...form, mobile: check.cleanedPhone || form.mobile }));
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("track", "Lead");
       }
       setSuccessMsg("Thank you! We'll call you back shortly.");
       setForm({ name: "", mobile: "", company: "", service: "Seller Onboarding", source: "website" });
+      shield.resetShield();
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err) {
-      console.error(err);
-      setErrorMsg("Something went wrong. Please try again.");
+      if (shield.isBlockedError(err)) {
+        if (err.silentDrop) {
+          setSuccessMsg("Thank you! We'll call you back shortly.");
+          shield.resetShield();
+        } else {
+          setErrorMsg(err.userMessage);
+        }
+      } else {
+        console.error(err);
+        setErrorMsg("Something went wrong. Please try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -893,7 +921,8 @@ export default function SellerOnboarding() {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="relative space-y-4">
+                  <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
                   <div className="grid grid-cols-2 gap-4">
                     <input
                       type="text"
@@ -943,6 +972,7 @@ export default function SellerOnboarding() {
                     <option value="Catalog Creation">Catalog Creation</option>
                     <option value="Other Services">Other Services</option>
                   </select>
+                  <HumanMathCheck shield={shield} />
                   <button
                     type="submit"
                     disabled={isSubmitting}

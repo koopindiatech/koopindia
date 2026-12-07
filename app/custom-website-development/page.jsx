@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { addEnquiry } from "@/lib/enquiryService";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 import {
   ArrowRight,
   CheckCircle2,
@@ -177,6 +178,8 @@ export default function CustomWebsiteDevelopmentLanding() {
   };
 
   // Submit Lead to Firestore CRM (uses shared addEnquiry)
+  const webShield = useSpamShield({ requireMath: true });
+
   const handleSubmitLead = async (e, sourceName = "google_ads_website_development") => {
     if (e) e.preventDefault();
 
@@ -206,31 +209,55 @@ export default function CustomWebsiteDevelopmentLanding() {
       return;
     }
 
+    const check = webShield.verifyBeforeSubmit(
+      {
+        name: formData.name,
+        company: formData.company,
+        phone: cleanedPhone,
+        email: emailTrimmed,
+      },
+      { requireEmail: true }
+    );
+
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSubmitSuccess(true);
+        setSubmitError("");
+        webShield.resetShield();
+        return;
+      }
+      setSubmitError(check.reason);
+      return;
+    }
+
     setFormErrors({ name: "", phone: "", email: "" });
     setSubmitting(true);
     setSubmitError("");
 
     try {
-      await addEnquiry({
-        name: formData.name.trim(),
-        displayName: formData.name.trim(),
-        company: formData.company.trim() || formData.name.trim(),
-        displayCompany: formData.company.trim() || formData.name.trim(),
-        phone: cleanedPhone,
-        mobile: cleanedPhone,
-        displayPhone: cleanedPhone,
-        email: emailTrimmed,
-        displayEmail: emailTrimmed,
-        service: "Website Development",
-        category: "Website Development",
-        displayCategory: "Website Development",
-        serviceType: formData.serviceType,
-        projectScope: formData.projectScope,
-        requirements: `Type: ${formData.serviceType} | Scope: ${formData.projectScope} | Notes: ${formData.details || "Google Ads Lead"}`,
-        message: `Type: ${formData.serviceType} | Scope: ${formData.projectScope} | Notes: ${formData.details || "Google Ads Lead"}`,
-        source: sourceName,
-        status: "New",
-      });
+      await addEnquiry(
+        webShield.attachMeta({
+          name: formData.name.trim(),
+          displayName: formData.name.trim(),
+          company: formData.company.trim() || formData.name.trim(),
+          displayCompany: formData.company.trim() || formData.name.trim(),
+          phone: check.cleanedPhone || cleanedPhone,
+          mobile: check.cleanedPhone || cleanedPhone,
+          displayPhone: check.cleanedPhone || cleanedPhone,
+          email: check.cleanedEmail || emailTrimmed,
+          displayEmail: check.cleanedEmail || emailTrimmed,
+          service: "Website Development",
+          category: "Website Development",
+          displayCategory: "Website Development",
+          serviceType: formData.serviceType,
+          projectScope: formData.projectScope,
+          requirements: `Type: ${formData.serviceType} | Scope: ${formData.projectScope} | Notes: ${formData.details || "Google Ads Lead"}`,
+          message: `Type: ${formData.serviceType} | Scope: ${formData.projectScope} | Notes: ${formData.details || "Google Ads Lead"}`,
+          source: sourceName,
+          status: "New",
+        })
+      );
+      webShield.resetShield();
 
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("track", "Lead", {
@@ -955,7 +982,8 @@ export default function CustomWebsiteDevelopmentLanding() {
               </button>
             </div>
           ) : (
-            <form onSubmit={(e) => handleSubmitLead(e, "google_ads_website_development")} className="space-y-4">
+            <form onSubmit={(e) => handleSubmitLead(e, "google_ads_website_development")} className="relative space-y-4">
+              <HoneypotField value={webShield.hpValue} onChange={webShield.setHpValue} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-gray-300 mb-1">Full Name *</label>
@@ -1015,6 +1043,8 @@ export default function CustomWebsiteDevelopmentLanding() {
                 <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">{submitError}</div>
               )}
 
+              <HumanMathCheck shield={webShield} dark />
+
               <button type="submit" disabled={submitting} className="w-full py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-xl shadow-orange-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
                 {submitting ? "Submitting..." : "Get Free Project Scope & Quote ↗"}
               </button>
@@ -1068,7 +1098,8 @@ export default function CustomWebsiteDevelopmentLanding() {
                 <button onClick={() => { setSubmitSuccess(false); setModalOpen(false); }} className="px-5 py-2 rounded-full bg-orange-500 text-white font-bold text-xs mt-2 cursor-pointer">Close</button>
               </div>
             ) : (
-              <form onSubmit={(e) => handleSubmitLead(e, "google_ads_webdev_popup")} className="space-y-3">
+              <form onSubmit={(e) => handleSubmitLead(e, "google_ads_webdev_popup")} className="relative space-y-3">
+                <HoneypotField value={webShield.hpValue} onChange={webShield.setHpValue} />
                 <div>
                   <label className="block text-[11px] font-bold text-gray-300 mb-1">Full Name *</label>
                   <input type="text" name="name" required value={formData.name} onChange={handleChange} placeholder="Rahul Sharma" className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-white text-xs outline-none focus:border-orange-500" />
@@ -1107,6 +1138,7 @@ export default function CustomWebsiteDevelopmentLanding() {
                   </div>
                 </div>
                 {submitError && <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">{submitError}</div>}
+                <HumanMathCheck shield={webShield} dark compact />
                 <button type="submit" disabled={submitting} className="w-full py-3 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs shadow-md shadow-orange-500/25 cursor-pointer">
                   {submitting ? "Sending..." : "Submit Project Scope ↗"}
                 </button>

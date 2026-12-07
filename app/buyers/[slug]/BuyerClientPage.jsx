@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { db } from "../../../lib/firebase";
 import MarketplaceHeader from "@/components/layout/MarketplaceHeader";
@@ -7,8 +8,9 @@ import MarketplaceFooter from "@/components/layout/MarketplaceFooter";
 import {
   collection, query, where, getDocs, getDoc, addDoc, serverTimestamp, increment, updateDoc, doc,
 } from "firebase/firestore";
-import { getCurrentUser } from "../../adminpanel/lib/auth";
-import { checkSellerToBuyerAccess, KOOP_SUPPORT_PHONE } from "../../../lib/categoryAccess";
+import { useAuthUser } from "../../adminpanel/lib/auth";
+import { checkSellerToBuyerAccess, KOOP_SUPPORT_PHONE, maskBuyerName, getBuyerInitials, maskTextWithBuyerName } from "../../../lib/categoryAccess";
+import { useSpamShield, HoneypotField } from "@/components/forms/SpamShieldFields";
 
 const getImg = (url) => url;
 
@@ -42,95 +44,107 @@ const INDIA_STATES = [
 
 export default function BuyerClientPage({ initialBuyer }) {
   const { slug } = useParams();
-  const [buyer, setBuyer] = useState(initialBuyer);
-  const [loading, setLoading] = useState(false);
+  const [unlockedBuyer, setUnlockedBuyer] = useState(null);
   const [formData, setFormData] = useState({
     name: "", companyName: "", email: "", phone: "", productCategory: "", message: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
+  const currentUser = useAuthUser();
+  const isLoggedIn = Boolean(currentUser);
   const [userListing, setUserListing] = useState(null);
   const [requestingAccess, setRequestingAccess] = useState(false);
   const [accessRequested, setAccessRequested] = useState(false);
+  const inquiryShield = useSpamShield({ requireMath: false });
+
+  const buyer = isLoggedIn ? (unlockedBuyer || initialBuyer) : initialBuyer;
+  const effectiveUserListing = currentUser?.role === "seller" ? userListing : null;
 
   useEffect(() => {
-    const u = getCurrentUser();
-    setCurrentUser(u);
-    if (!u) return;
+    if (!currentUser || currentUser.role !== "seller") return;
+    let cancelled = false;
 
-    if (u.role === "seller") {
-      const fetchSellerListing = async () => {
-        try {
-          let sellerDoc = null;
-          if (u.linkedId) {
-            try {
-              const s = await getDoc(doc(db, "sellers", u.linkedId));
-              if (s.exists()) sellerDoc = { id: s.id, ...s.data() };
-            } catch (_) {}
-          }
-          if (!sellerDoc && u.linkedSlug) {
-            try {
-              const q = query(collection(db, "sellers"), where("slug", "==", u.linkedSlug));
-              const snap = await getDocs(q);
-              if (!snap.empty) sellerDoc = { id: snap.docs[0].id, ...snap.docs[0].data() };
-            } catch (_) {}
-          }
-          if (!sellerDoc && u.email) {
-            try {
-              const q = query(collection(db, "sellers"), where("email", "==", u.email.toLowerCase()));
-              const snap = await getDocs(q);
-              if (!snap.empty) sellerDoc = { id: snap.docs[0].id, ...snap.docs[0].data() };
-            } catch (_) {}
-          }
-          setUserListing(sellerDoc);
-        } catch (err) {
-          console.error("Error fetching seller listing for category access:", err);
+    const fetchSellerListing = async () => {
+      try {
+        let sellerDoc = null;
+        if (currentUser.linkedId) {
+          try {
+            const s = await getDoc(doc(db, "sellers", currentUser.linkedId));
+            if (s.exists()) sellerDoc = { id: s.id, ...s.data() };
+          } catch (_) {}
         }
-      };
-      fetchSellerListing();
-    }
-  }, []);
+        if (!sellerDoc && currentUser.linkedSlug) {
+          try {
+            const q = query(collection(db, "sellers"), where("slug", "==", currentUser.linkedSlug));
+            const snap = await getDocs(q);
+            if (!snap.empty) sellerDoc = { id: snap.docs[0].id, ...snap.docs[0].data() };
+          } catch (_) {}
+        }
+        if (!sellerDoc && currentUser.email) {
+          try {
+            const q = query(collection(db, "sellers"), where("email", "==", currentUser.email.toLowerCase()));
+            const snap = await getDocs(q);
+            if (!snap.empty) sellerDoc = { id: snap.docs[0].id, ...snap.docs[0].data() };
+          } catch (_) {}
+        }
+        if (!cancelled) setUserListing(sellerDoc);
+      } catch (err) {
+        console.error("Error fetching seller listing for category access:", err);
+      }
+    };
+    fetchSellerListing();
+    return () => { cancelled = true; };
+  }, [currentUser]);
 
-  const accessCheck = checkSellerToBuyerAccess({ currentUser, userListing, buyer });
-  const hasDirectContactAccess = accessCheck.hasAccess;
+  const accessCheck = checkSellerToBuyerAccess({ currentUser, userListing: effectiveUserListing, buyer });
+  const hasDirectContactAccess = isLoggedIn && accessCheck.hasAccess;
   const koopPhone = KOOP_SUPPORT_PHONE;
 
-  // Dynamically fetch and unlock buyer contact details only when verified access is granted
+  // Fetch full buyer profile when logged in to reveal full company details; unlock personal phone/email only for verified direct access
   useEffect(() => {
-    if (!hasDirectContactAccess || !buyer?.id) return;
+    if (!isLoggedIn || !initialBuyer?.id) return;
     let isCancelled = false;
 
-    const loadUnlockedContactDetails = async () => {
+    const loadBuyerForLoggedInUser = async () => {
       try {
-        const snap = await getDoc(doc(db, "buyers", buyer.id));
+        const snap = await getDoc(doc(db, "buyers", initialBuyer.id));
         if (snap.exists() && !isCancelled) {
           const d = snap.data();
-          const proxy = (u) => u;
+          const fullDoc = { id: snap.id, ...d };
+          const evaluatedAccess = checkSellerToBuyerAccess({
+            currentUser,
+            userListing: effectiveUserListing,
+            buyer: fullDoc,
+          });
+          const allowContact = evaluatedAccess.hasAccess;
 
-          setBuyer((prev) => ({
-            ...prev,
-            contactPhone: d.contactPhone || d.phone || "",
-            phone: d.phone || d.contactPhone || "",
-            contactEmail: d.contactEmail || d.email || "",
-            email: d.email || d.contactEmail || "",
-            whatsapp: d.whatsapp || d.contactPhone || d.phone || "",
-            contactName: d.contactName || prev?.contactName || d.buyerName || "",
-            contactRole: d.contactRole || prev?.contactRole || "",
-            contactPhotoUrl: proxy(d.contactPhotoUrl) || prev?.contactPhotoUrl || "",
-          }));
+          setUnlockedBuyer({
+            ...initialBuyer,
+            ...fullDoc,
+            password: "",
+            about: d.about ? d.about.replace(/&nbsp;|\u00A0/g, " ") : (initialBuyer.about || ""),
+            coverImageUrl: d.coverImageUrl || d.coverUrl || "",
+            contactPhone: allowContact ? (d.contactPhone || d.phone || "") : "",
+            phone: allowContact ? (d.phone || d.contactPhone || "") : "",
+            contactEmail: allowContact ? (d.contactEmail || d.email || "") : "",
+            email: allowContact ? (d.email || d.contactEmail || "") : "",
+            whatsapp: allowContact ? (d.whatsapp || d.contactPhone || d.phone || "") : "",
+            contactName: d.contactName || d.contactPerson || d.name || "",
+            contactRole: d.contactRole || d.designation || "",
+            contactPhotoUrl: d.contactPhotoUrl || "",
+          });
         }
       } catch (err) {
-        console.error("Error fetching unlocked buyer contact details:", err);
+        console.error("Error fetching buyer details:", err);
       }
     };
 
-    loadUnlockedContactDetails();
+    loadBuyerForLoggedInUser();
     return () => {
       isCancelled = true;
     };
-  }, [hasDirectContactAccess, buyer?.id]);
+  }, [isLoggedIn, initialBuyer, currentUser, effectiveUserListing, hasDirectContactAccess]);
 
   // Public / non-authorized: Koop India helpline phone, NO email
   // Authorized (Admin, Category-matched Live Seller, Assigned Seller, or Owner): Real buyer phone and email
@@ -175,17 +189,31 @@ export default function BuyerClientPage({ initialBuyer }) {
   };
 
   useEffect(() => {
-    if (buyer && buyer.id) {
-      updateDoc(doc(db, "buyers", buyer.id), { views: increment(1) }).catch(() => {});
+    if (initialBuyer?.id) {
+      updateDoc(doc(db, "buyers", initialBuyer.id), { views: increment(1) }).catch(() => {});
     }
-  }, [buyer?.id]);
+  }, [initialBuyer?.id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const check = inquiryShield.verifyBeforeSubmit(formData, { minDelayMs: 1200 });
+    if (!check.ok) {
+      if (check.silentDrop) {
+        setSuccess(true);
+        setFormData({ name: "", companyName: "", email: "", phone: "", productCategory: "", message: "" });
+        inquiryShield.resetShield();
+        return;
+      }
+      alert(check.reason);
+      return;
+    }
+
     setSubmitting(true);
     try {
       await addDoc(collection(db, "leads"), {
         ...formData,
+        phone: check.cleanedPhone || formData.phone,
+        email: check.cleanedEmail || formData.email,
         buyerSlug: slug,
         buyerName: buyer?.buyerName || "",
         source: "buyer_page",
@@ -193,6 +221,8 @@ export default function BuyerClientPage({ initialBuyer }) {
         status: "New",
         createdAt: serverTimestamp(),
       });
+      inquiryShield.recordSuccess(check.cleanedPhone, check.cleanedEmail);
+      inquiryShield.resetShield();
       setSuccess(true);
       setFormData({ name: "", companyName: "", email: "", phone: "", productCategory: "", message: "" });
     } catch (err) {
@@ -207,19 +237,6 @@ export default function BuyerClientPage({ initialBuyer }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (loading) return (
-    <>
-      <MarketplaceHeader />
-      <div className="min-h-screen pt-16 flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="w-14 h-14 border-4 border-gray-200 border-t-orange-500 rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-gray-500 text-sm font-medium">Loading buyer profile...</p>
-        </div>
-      </div>
-      <MarketplaceFooter />
-    </>
-  );
-
   if (!buyer || buyer.status === "paused" || buyer.status === "draft") return (
     <>
       <MarketplaceHeader />
@@ -228,7 +245,7 @@ export default function BuyerClientPage({ initialBuyer }) {
           <div className="text-5xl">🏢</div>
           <h1 className="text-xl font-black text-gray-800">Buyer Not Found</h1>
           <p className="text-gray-500 text-sm">This buyer listing is not available.</p>
-          <a href="/buyers" className="inline-block bg-orange-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm">Browse Buyers</a>
+          <Link href="/buyers" className="inline-block bg-orange-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm">Browse Buyers</Link>
         </div>
       </div>
       <MarketplaceFooter />
@@ -271,11 +288,15 @@ export default function BuyerClientPage({ initialBuyer }) {
       ? buyer.preferredStates.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean)
       : [];
   const productCategories = buyer.productCategories || [];
-  const buyersWeWorkWith = (buyer.buyersWeWorkWith || []).filter((b) => b.name || b.logoUrl);
-  const initials = (buyer.buyerName || "").split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
-  const cleanAbout = buyer.about ? buyer.about.replace(/&nbsp;|\u00A0/g, " ").trim() : "";
+  const buyersWeWorkWith = isLoggedIn ? (buyer.buyersWeWorkWith || []).filter((b) => b.name || b.logoUrl) : [];
+  const displayBuyerName = isLoggedIn ? (buyer.buyerName || "Buyer") : (initialBuyer?.buyerName || maskBuyerName(buyer.buyerName || ""));
+  const initials = buyer.buyerInitials || getBuyerInitials(buyer.buyerName || "");
+  const rawCleanAbout = buyer.about ? buyer.about.replace(/&nbsp;|\u00A0/g, " ").trim() : "";
+  const cleanAbout = isLoggedIn
+    ? rawCleanAbout
+    : maskTextWithBuyerName(rawCleanAbout, buyer.buyerName || buyer.companyName || "");
 
-  const rawContactPerson = buyer.contactName || buyer.contactPerson || buyer.name || "";
+  const rawContactPerson = isLoggedIn ? (buyer.contactName || buyer.contactPerson || buyer.name || "") : "";
   let cleanContactName = rawContactPerson;
   let cleanContactRole = (buyer.contactRole || buyer.designation || "").trim();
 
@@ -288,8 +309,11 @@ export default function BuyerClientPage({ initialBuyer }) {
   }
 
   if (!cleanContactName) {
-    cleanContactName = buyer.buyerName || "";
+    cleanContactName = displayBuyerName;
   }
+  const displayContactName = isLoggedIn ? cleanContactName : displayBuyerName;
+  const showCoverImage = isLoggedIn && buyer.coverImageUrl;
+  const showLogoImage = isLoggedIn && buyer.logoUrl;
 
   return (
     <>
@@ -298,11 +322,11 @@ export default function BuyerClientPage({ initialBuyer }) {
       {/* ── Breadcrumb ── */}
       <div className="bg-white border-b border-gray-100 px-4 sm:px-8 py-3">
         <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs text-gray-500 font-medium">
-          <a href="/" className="hover:text-orange-500 transition">Home</a>
+          <Link href="/" className="hover:text-orange-500 transition">Home</Link>
           <span>›</span>
-          <a href="/buyers" className="hover:text-orange-500 transition">Buyers / Distributors</a>
+          <Link href="/buyers" className="hover:text-orange-500 transition">Buyers / Distributors</Link>
           <span>›</span>
-          <span className="text-gray-800 font-semibold">{buyer.buyerName}</span>
+          <span className="text-gray-800 font-semibold">{displayBuyerName}</span>
         </div>
       </div>
 
@@ -314,9 +338,9 @@ export default function BuyerClientPage({ initialBuyer }) {
 
             {/* ── HERO HEADER CARD ── */}
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
-              <div className={`relative overflow-hidden ${buyer.coverImageUrl ? 'h-56 sm:h-72' : 'h-24 sm:h-32'}`} style={{ backgroundColor: pc + "22" }}>
-                {buyer.coverImageUrl ? (
-                  <img src={buyer.coverImageUrl} alt={buyer.buyerName} className="w-full h-full object-cover" />
+              <div className={`relative overflow-hidden ${showCoverImage ? 'h-56 sm:h-72' : 'h-24 sm:h-32'}`} style={{ backgroundColor: pc + "22" }}>
+                {showCoverImage ? (
+                  <img src={buyer.coverImageUrl} alt={displayBuyerName} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${pc}33, ${pc}11)` }}>
                   </div>
@@ -330,9 +354,9 @@ export default function BuyerClientPage({ initialBuyer }) {
 
               <div className="px-5 pb-5">
                 <div className="flex items-end gap-4 -mt-8 mb-4">
-                  <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-lg bg-white flex items-center justify-center overflow-hidden flex-shrink-0" style={{ backgroundColor: buyer.logoUrl ? "#fff" : pc }}>
-                    {buyer.logoUrl
-                      ? <img src={buyer.logoUrl} alt={buyer.buyerName} className="w-full h-full object-contain p-1" />
+                  <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-lg bg-white flex items-center justify-center overflow-hidden flex-shrink-0" style={{ backgroundColor: showLogoImage ? "#fff" : pc }}>
+                    {showLogoImage
+                      ? <img src={buyer.logoUrl} alt={displayBuyerName} className="w-full h-full object-contain p-1" />
                       : <span className="text-white font-black text-xl">{initials}</span>}
                   </div>
                   <div className="flex-1 pt-8 min-w-0">
@@ -343,7 +367,21 @@ export default function BuyerClientPage({ initialBuyer }) {
                             <span className="text-[10px] font-black px-3 py-1 rounded-full text-white tracking-wide" style={{ backgroundColor: "#16a34a" }}>✓ VERIFIED {buyer.businessType?.toUpperCase() || "BUYER"}</span>
                           </div>
                         )}
-                        <h1 className="text-xl sm:text-2xl font-black text-gray-900 leading-tight break-words">{buyer.buyerName}</h1>
+                        <h1 className="text-xl sm:text-2xl font-black text-gray-900 leading-tight break-words">{displayBuyerName}</h1>
+                        {!isLoggedIn && (
+                          <div className="mt-1.5 flex items-center flex-wrap gap-2">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                              🔒 Complete name &amp; contact hidden
+                            </span>
+                            <Link
+                              href={`/adminpanel/login?redirect=/buyers/${slug}`}
+                              prefetch={false}
+                              className="text-[11px] font-extrabold text-orange-600 hover:text-orange-700 underline underline-offset-2"
+                            >
+                              Login to Koop India to view →
+                            </Link>
+                          </div>
+                        )}
                         {buyer.tagline && <p className="text-gray-500 text-sm mt-0.5 break-words">{buyer.tagline}</p>}
                         <div className="flex items-center gap-2 mt-1.5">
                           <StarRating rating={rating} />
@@ -401,7 +439,7 @@ export default function BuyerClientPage({ initialBuyer }) {
                   <div className="space-y-3">
                     {[
                       { label: "Business Type", value: buyer.businessType },
-                      { label: "Contact Person", value: cleanContactName !== buyer.buyerName ? cleanContactName : null },
+                      { label: "Contact Person", value: isLoggedIn && displayContactName !== displayBuyerName ? displayContactName : null },
                       { label: "Designation", value: cleanContactRole },
                       { label: "Year of Establishment", value: buyer.estYear },
                       { label: "Number of Outlets", value: buyer.numberOfOutlets },
@@ -416,7 +454,7 @@ export default function BuyerClientPage({ initialBuyer }) {
                         <p className="text-sm font-bold text-gray-800 break-words">{row.value}</p>
                       </div>
                     ))}
-                    {buyer.gstNumber && (
+                    {isLoggedIn && buyer.gstNumber && (
                       <div className="border-b border-gray-50 pb-2.5">
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-0.5">GST No.</p>
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -425,7 +463,7 @@ export default function BuyerClientPage({ initialBuyer }) {
                         </div>
                       </div>
                     )}
-                    {buyer.panNumber && (
+                    {isLoggedIn && buyer.panNumber && (
                       <div>
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-0.5">PAN No.</p>
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -445,7 +483,7 @@ export default function BuyerClientPage({ initialBuyer }) {
                       <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: pc + "20" }}>
                         <span className="text-xs">ℹ️</span>
                       </div>
-                      <h2 className="text-sm font-black text-gray-900">About {buyer.buyerName}</h2>
+                      <h2 className="text-sm font-black text-gray-900">About {displayBuyerName}</h2>
                     </div>
                     {cleanAbout.includes("<") ? (
                       <div 
@@ -593,7 +631,7 @@ export default function BuyerClientPage({ initialBuyer }) {
                 Connect with this {buyer.businessType || "Buyer"}
               </h3>
               <p className="text-gray-500 text-xs mb-4 leading-relaxed">
-                Interested in doing business with <strong>{buyer.buyerName}</strong>?
+                Interested in doing business with <strong>{displayBuyerName}</strong>?
                 Fill the form below and our team will connect with you.
               </p>
 
@@ -601,11 +639,12 @@ export default function BuyerClientPage({ initialBuyer }) {
                 <div className="text-center py-8">
                   <div className="text-4xl mb-3">✅</div>
                   <h4 className="font-black text-gray-900 mb-1">Inquiry Sent!</h4>
-                  <p className="text-gray-500 text-xs mb-4">We'll get back to you shortly.</p>
+                  <p className="text-gray-500 text-xs mb-4">We&apos;ll get back to you shortly.</p>
                   <button onClick={() => setSuccess(false)} className="text-xs font-bold px-4 py-2 rounded-xl text-white" style={{ backgroundColor: pc }}>Send Another</button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-3">
+                <form onSubmit={handleSubmit} className="relative space-y-3">
+                  <HoneypotField value={inquiryShield.hpValue} onChange={inquiryShield.setHpValue} />
                   <input type="text" required placeholder="Your Name" value={formData.name}
                     onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 placeholder:text-gray-400 font-medium transition" />
@@ -631,17 +670,23 @@ export default function BuyerClientPage({ initialBuyer }) {
                     {submitting ? "Sending..." : " Send Business Proposal"}
                   </button>
                   {hasDirectContactAccess && (buyer.whatsapp || buyer.phone) ? (
-                    <a href={`https://wa.me/${(buyer.whatsapp || buyer.phone).replace(/\D/g, "")}?text=Hi, I am interested in doing business with ${buyer.buyerName}`}
+                    <a href={`https://wa.me/${(buyer.whatsapp || buyer.phone).replace(/\D/g, "")}?text=Hi, I am interested in doing business with ${displayBuyerName}`}
                       target="_blank" rel="noreferrer"
                       className="w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition text-emerald-800">
                       <span className="text-base">💬</span> Chat on WhatsApp (Direct)
                     </a>
-                  ) : (
-                    <a href={`https://wa.me/919599826131?text=Hi Koop India, I want to connect with buyer: ${buyer.buyerName} (${slug})`}
+                  ) : isLoggedIn ? (
+                    <a href={`https://wa.me/919599826131?text=Hi Koop India, I want to connect with buyer: ${displayBuyerName} (${slug})`}
                       target="_blank" rel="noreferrer"
                       className="w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-gray-200 hover:bg-gray-50 transition text-gray-700">
                       <span className="text-base">💬</span> Connect via Koop India Desk
                     </a>
+                  ) : (
+                    <Link href={`/adminpanel/login?redirect=/buyers/${slug}`}
+                      prefetch={false}
+                      className="w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 transition text-orange-700">
+                      <span>🔒</span> Login to View Name &amp; Contact
+                    </Link>
                   )}
                 </form>
               )}
@@ -702,22 +747,22 @@ export default function BuyerClientPage({ initialBuyer }) {
                   </span>
                 </div>
 
-                {/* Buyer Contact Person & Designation (Always Visible) */}
+                {/* Buyer Contact Person & Designation */}
                 <div className="flex items-center gap-3 p-3 bg-gray-50/80 rounded-xl border border-gray-100">
-                  {buyer.contactPhotoUrl ? (
+                  {isLoggedIn && buyer.contactPhotoUrl ? (
                     <img
                       src={buyer.contactPhotoUrl}
-                      alt={cleanContactName}
+                      alt={displayContactName}
                       className="w-11 h-11 rounded-full object-cover flex-shrink-0 border-2 border-orange-200"
                     />
                   ) : (
                     <div className="w-11 h-11 rounded-full flex items-center justify-center text-white font-black text-sm flex-shrink-0 bg-[#1e3a5f] shadow-xs">
-                      {cleanContactName.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase()}
+                      {initials || displayContactName.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="font-black text-gray-900 text-sm leading-tight truncate">
-                      {cleanContactName}
+                      {displayContactName}
                     </p>
                     {cleanContactRole ? (
                       <p className="text-gray-500 text-xs font-medium mt-0.5 truncate">
@@ -730,36 +775,57 @@ export default function BuyerClientPage({ initialBuyer }) {
                   </div>
                 </div>
 
-                {/* Koop India Desk Helpline (Original buyer contact number & mail are hidden, Koop India desk shown) */}
-                <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 space-y-1">
-                  <div className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Connect via Koop India Desk</div>
-                  <a href={`tel:${koopPhone}`} className="flex items-center gap-2 text-sm font-black text-gray-900 hover:text-orange-600 transition">
-                    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-                    {koopPhone}
-                  </a>
-                </div>
+                {/* Masked contact number before login; Koop India Desk Helpline when logged in without direct access */}
+                {!isLoggedIn ? (
+                  <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Buyer Contact Number</span>
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Login Required</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm font-black text-gray-800 tracking-wider select-none">
+                      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="text-gray-400"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                      <span>+91 ••••• •••••</span>
+                    </div>
+                    <p className="text-[11px] text-gray-500">Login on Koop India to unlock buyer name &amp; contact info.</p>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 space-y-1">
+                    <div className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Connect via Koop India Desk</div>
+                    <a href={`tel:${koopPhone}`} className="flex items-center gap-2 text-sm font-black text-gray-900 hover:text-orange-600 transition">
+                      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                      {koopPhone}
+                    </a>
+                  </div>
+                )}
 
                 {/* CTA Action */}
                 {!currentUser ? (
-                  <div className="pt-1">
-                    <a
-                      href="/seller-buyer-registration"
+                  <div className="pt-1 space-y-2">
+                    <Link
+                      href={`/adminpanel/login?redirect=/buyers/${slug}`}
+                      prefetch={false}
                       className="w-full py-3 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-md shadow-orange-500/20 transition-all transform hover:-translate-y-0.5 text-center"
                     >
-                      <span>Contact Distributor Now</span>
+                      <span>🔒 Login to View Name &amp; Contact</span>
                       <span>→</span>
-                    </a>
+                    </Link>
+                    <Link
+                      href="/seller-buyer-registration"
+                      className="w-full py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 transition text-center"
+                    >
+                      <span>New Seller? Register on Koop India</span>
+                    </Link>
                   </div>
                 ) : currentUser?.role === "seller" ? (
                   <div className="pt-1">
                     {accessCheck.reason === "not_listed" ? (
-                      <a
+                      <Link
                         href="/seller-buyer-registration"
                         className="w-full py-3 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-md shadow-orange-500/20 transition-all transform hover:-translate-y-0.5 text-center"
                       >
                         <span>Contact Distributor Now</span>
                         <span>→</span>
-                      </a>
+                      </Link>
                     ) : accessCheck.reason === "listing_not_live" ? (
                       <div className="text-center p-2.5 bg-yellow-50 border border-yellow-200 rounded-xl text-xs text-yellow-800 font-semibold">
                         ⏳ Listing Verification Pending (Status: {userListing?.status || "Pending"})
@@ -776,25 +842,25 @@ export default function BuyerClientPage({ initialBuyer }) {
                   </div>
                 ) : (
                   <div className="pt-1">
-                    <a
+                    <Link
                       href="/seller-buyer-registration"
                       className="w-full py-3 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow transition text-center"
                     >
                       <span>Contact Distributor Now</span>
                       <span>→</span>
-                    </a>
+                    </Link>
                   </div>
                 )}
               </div>
             )}
 
-            {buyer.address && (
+            {isLoggedIn && buyer.address && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={pc} strokeWidth={2}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
                   <h3 className="text-xs font-black text-gray-700 uppercase tracking-wider">Company Address</h3>
                 </div>
-                <p className="text-xs text-gray-600 font-semibold leading-relaxed">{buyer.buyerName}</p>
+                <p className="text-xs text-gray-600 font-semibold leading-relaxed">{displayBuyerName}</p>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">{buyer.address}</p>
                 {(buyer.city || buyer.state) && <p className="text-xs text-gray-500">{[buyer.city, buyer.state].filter(Boolean).join(", ")}</p>}
                 {buyer.mapEmbedUrl && (

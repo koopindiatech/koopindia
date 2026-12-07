@@ -10,6 +10,7 @@ import {
 } from "firebase/firestore";
 import { addEnquiry } from "@/lib/enquiryService";
 import { CATEGORIES } from "@/lib/categoryAccess";
+import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
 
 const generateSlug = (...candidates) => {
   for (const c of candidates) {
@@ -222,24 +223,62 @@ export default function AppointDistributorsClient() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [submitErrorMsg, setSubmitErrorMsg] = useState("");
   const [createdProfileId, setCreatedProfileId] = useState("");
+  const shield = useSpamShield({ requireMath: true });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (submitStatus === "error") {
+      setSubmitStatus(null);
+      setSubmitErrorMsg("");
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     setSubmitStatus(null);
+    setSubmitErrorMsg("");
     setCreatedProfileId("");
 
     try {
-      const cleanName = formData.name.trim();
+      const check = shield.verifyBeforeSubmit(
+        {
+          name: formData.name,
+          company: formData.company,
+          phone: formData.phone,
+          email: formData.email,
+        },
+        { requireEmail: true }
+      );
+
+      if (!check.ok) {
+        if (check.silentDrop) {
+          setCreatedProfileId("KIS-RECEIVED");
+          setSubmitStatus("success");
+          setFormData({
+            name: "",
+            company: "",
+            phone: "",
+            email: "",
+            category: "",
+            markets: "",
+            message: "",
+          });
+          shield.resetShield();
+          return;
+        }
+        setSubmitErrorMsg(check.reason);
+        setSubmitStatus("error");
+        return;
+      }
+
+      const cleanName = check.cleanedName || formData.name.trim();
       const cleanCompany = formData.company.trim();
-      const cleanPhone = formData.phone.trim();
-      const cleanEmail = formData.email.toLowerCase().trim();
+      const cleanPhone = check.cleanedPhone || formData.phone.trim();
+      const cleanEmail = check.cleanedEmail || formData.email.toLowerCase().trim();
       const cleanCategory = formData.category || "";
       const cleanMarkets = formData.markets || "";
       const cleanMessage = formData.message.trim();
@@ -306,20 +345,22 @@ export default function AppointDistributorsClient() {
       });
 
       // 4. Create Enquiry in "enquiries" collection
-      await addEnquiry({
-        name: cleanName,
-        company: cleanCompany,
-        phone: cleanPhone,
-        email: cleanEmail,
-        category: cleanCategory || "Appoint Distributors",
-        targetMarket: cleanMarkets,
-        service: "Appoint Distributors",
-        requirements: combinedRequirements,
-        source: "appoint-distributors-page",
-        sellerId: sellerDocRef.id,
-        sellerSlug,
-        sellerProfileId: profileId,
-      });
+      await addEnquiry(
+        shield.attachMeta({
+          name: cleanName,
+          company: cleanCompany,
+          phone: cleanPhone,
+          email: cleanEmail,
+          category: cleanCategory || "Appoint Distributors",
+          targetMarket: cleanMarkets,
+          service: "Appoint Distributors",
+          requirements: combinedRequirements,
+          source: "appoint-distributors-page",
+          sellerId: sellerDocRef.id,
+          sellerSlug,
+          sellerProfileId: profileId,
+        })
+      );
 
       // 5. Create Seller Portal Credentials in "seller_users" & Dispatch Welcome Email
       if (cleanEmail) {
@@ -346,6 +387,7 @@ export default function AppointDistributorsClient() {
 
       setCreatedProfileId(profileId);
       setSubmitStatus("success");
+      shield.resetShield();
       setFormData({
         name: "",
         company: "",
@@ -356,7 +398,14 @@ export default function AppointDistributorsClient() {
         message: "",
       });
     } catch (err) {
+      if (shield.isBlockedError(err) && err.silentDrop) {
+        setCreatedProfileId("KIS-RECEIVED");
+        setSubmitStatus("success");
+        shield.resetShield();
+        return;
+      }
       console.error("Failed to submit distributor enquiry:", err);
+      setSubmitErrorMsg(err?.userMessage || "");
       setSubmitStatus("error");
     } finally {
       setSubmitting(false);
@@ -1149,8 +1198,9 @@ export default function AppointDistributorsClient() {
             <form
               id="leadForm"
               onSubmit={handleSubmit}
-              className="bg-white border border-[#e3e9f2] rounded-[20px] p-[22px] md:p-[29px] shadow-[0_18px_55px_rgba(20,29,50,0.10)]"
+              className="relative bg-white border border-[#e3e9f2] rounded-[20px] p-[22px] md:p-[29px] shadow-[0_18px_55px_rgba(20,29,50,0.10)]"
             >
+              <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
               <h3 className="text-[19px] font-extrabold text-[#141d32] mb-[5px]">
                 Register Your Interest
               </h3>
@@ -1301,10 +1351,14 @@ export default function AppointDistributorsClient() {
                 </div>
               </div>
 
+              <div className="mt-3.5">
+                <HumanMathCheck shield={shield} />
+              </div>
+
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full mt-[17px] inline-flex justify-center items-center gap-[9px] px-[21px] py-[13px] rounded-[10px] font-extrabold text-[13px] bg-[#ff6900] text-white shadow-[0_9px_22px_rgba(255,105,0,0.22)] hover:bg-[#e95e00] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200 cursor-pointer"
+                className="w-full mt-[14px] inline-flex justify-center items-center gap-[9px] px-[21px] py-[13px] rounded-[10px] font-extrabold text-[13px] bg-[#ff6900] text-white shadow-[0_9px_22px_rgba(255,105,0,0.22)] hover:bg-[#e95e00] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200 cursor-pointer"
               >
                 {submitting ? (
                   "Submitting Enquiry..."
@@ -1317,14 +1371,13 @@ export default function AppointDistributorsClient() {
 
               {submitStatus === "success" && (
                 <div className="mt-3 px-3.5 py-3 rounded-[10px] bg-[#eaf8f1] border border-[#b6e6cc] text-[#13724f] text-[12px] font-bold text-center">
-                  Thank you! Your brand registration{createdProfileId ? ` (${createdProfileId})` : ""} &amp; enquiry have been submitted successfully. Portal login details have been sent to your email, and our team will connect with you shortly.
+                  Thank you! Your brand registration{createdProfileId && createdProfileId !== "KIS-RECEIVED" ? ` (${createdProfileId})` : ""} &amp; enquiry have been submitted successfully. Portal login details have been sent to your email, and our team will connect with you shortly.
                 </div>
               )}
 
               {submitStatus === "error" && (
                 <div className="mt-3 px-3.5 py-3 rounded-[10px] bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] text-[12px] font-bold text-center">
-                  Something went wrong while submitting. Please try again or
-                  call us at +91 95998 26131.
+                  {submitErrorMsg || "Something went wrong while submitting. Please try again or call us at +91 95998 26131."}
                 </div>
               )}
 

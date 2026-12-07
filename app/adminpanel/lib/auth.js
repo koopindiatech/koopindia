@@ -1,4 +1,5 @@
 // Admin Auth Utility — Firestore-backed users, localStorage session
+import { useSyncExternalStore, useMemo } from "react";
 import { db } from "../../../lib/firebase";
 import {
   collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc,
@@ -32,6 +33,44 @@ export function getCurrentUser() {
 export function setCurrentUser(user) {
   if (typeof window === "undefined") return;
   localStorage.setItem("ki_admin_session", JSON.stringify(user));
+  window.dispatchEvent(new Event("ki-auth-change"));
+}
+
+const subscribeAuth = (callback) => {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener("ki-auth-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("ki-auth-change", callback);
+  };
+};
+
+const getSessionString = () => {
+  if (typeof window === "undefined") return "";
+  try {
+    return localStorage.getItem("ki_admin_session") || "";
+  } catch {
+    return "";
+  }
+};
+
+const getServerSessionString = () => "";
+
+export function useAuthUser() {
+  const raw = useSyncExternalStore(subscribeAuth, getSessionString, getServerSessionString);
+  return useMemo(() => {
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }, [raw]);
+}
+
+export function useIsLoggedIn() {
+  return Boolean(useAuthUser());
 }
 
 export async function verifyUserListingStatus(user) {
@@ -89,6 +128,7 @@ export async function login(email, password) {
           loginAt: Date.now(),
         };
         localStorage.setItem("ki_admin_session", JSON.stringify(session));
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("ki-auth-change"));
         try { await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: session }) }); } catch(e) {}
         return { success: true, user: session, role: session.role };
       }
@@ -184,6 +224,7 @@ export async function login(email, password) {
           loginAt: Date.now(),
         };
         localStorage.setItem("ki_admin_session", JSON.stringify(session));
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("ki-auth-change"));
         try { await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: session }) }); } catch(e) {}
         return { success: true, user: session, role: "seller" };
       }
@@ -279,6 +320,7 @@ export async function login(email, password) {
           loginAt: Date.now(),
         };
         localStorage.setItem("ki_admin_session", JSON.stringify(session));
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("ki-auth-change"));
         try { await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: session }) }); } catch(e) {}
         return { success: true, user: session, role: "buyer" };
       }
@@ -294,6 +336,7 @@ export async function login(email, password) {
 
 export async function logout() {
   localStorage.removeItem("ki_admin_session");
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("ki-auth-change"));
   try {
     await fetch("/api/auth/logout", { method: "POST" });
   } catch (e) {

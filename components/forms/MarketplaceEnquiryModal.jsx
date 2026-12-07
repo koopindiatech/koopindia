@@ -18,6 +18,7 @@ import {
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { addEnquiry } from "@/lib/enquiryService";
+import { useSpamShield, HoneypotField } from "@/components/forms/SpamShieldFields";
 
 const USER_ROLE_OPTIONS = [
   "Manufacturer",
@@ -145,6 +146,7 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const shield = useSpamShield({ requireMath: false });
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -165,20 +167,35 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const trimmedName = form.name.trim();
-    const digitsPhone = form.phone.replace(/\D/g, "");
     const trimmedEmail = form.email.trim();
     const trimmedCompany = form.company.trim();
 
-    if (!trimmedName || !digitsPhone || !trimmedCompany || !form.userRole || !form.requirement) {
+    if (!trimmedName || !form.phone.trim() || !trimmedCompany || !form.userRole || !form.requirement) {
       setErrorMsg("Please fill in all required fields marked with *.");
       return;
     }
-    if (digitsPhone.length < 10) {
-      setErrorMsg("Please enter a valid 10-digit mobile number.");
-      return;
-    }
-    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMsg("Please enter a valid email address.");
+
+    const spamCheck = shield.verifyBeforeSubmit(
+      {
+        name: trimmedName,
+        phone: form.phone,
+        email: trimmedEmail,
+        company: trimmedCompany,
+      },
+      { minDelayMs: 1200 }
+    );
+    if (!spamCheck.ok) {
+      if (spamCheck.silentDrop) {
+        setIsSuccess(true);
+        setForm(INITIAL_FORM);
+        shield.resetShield();
+        setTimeout(() => {
+          setIsSuccess(false);
+          onClose?.({ submitted: true });
+        }, 2200);
+        return;
+      }
+      setErrorMsg(spamCheck.reason);
       return;
     }
 
@@ -186,24 +203,26 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
     setErrorMsg("");
 
     try {
-      const normalizedPhone = form.phone.trim();
+      const normalizedPhone = spamCheck.cleanedPhone || form.phone.trim();
       const source = getLeadSourceFromPath(pagePath);
       const targetPath = pagePath || "/marketplace";
 
-      const enquiryId = await addEnquiry({
-        name: trimmedName,
-        phone: normalizedPhone,
-        mobile: normalizedPhone,
-        email: trimmedEmail,
-        company: trimmedCompany,
-        natureOfBusiness: form.userRole,
-        userRole: form.userRole,
-        service: form.requirement,
-        category: form.requirement,
-        requirements: `${form.userRole} - ${form.requirement} (Page: ${targetPath})`,
-        source,
-        pagePath: targetPath,
-      });
+      const enquiryId = await addEnquiry(
+        shield.attachMeta({
+          name: trimmedName,
+          phone: normalizedPhone,
+          mobile: normalizedPhone,
+          email: spamCheck.cleanedEmail || trimmedEmail,
+          company: trimmedCompany,
+          natureOfBusiness: form.userRole,
+          userRole: form.userRole,
+          service: form.requirement,
+          category: form.requirement,
+          requirements: `${form.userRole} - ${form.requirement} (Page: ${targetPath})`,
+          source,
+          pagePath: targetPath,
+        })
+      );
 
       await addDoc(collection(db, "leads"), {
         enquiryId,
@@ -244,6 +263,7 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
 
       setIsSuccess(true);
       setForm(INITIAL_FORM);
+      shield.resetShield();
       onSubmitted?.();
 
       setTimeout(() => {
@@ -251,8 +271,22 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
         onClose?.({ submitted: true });
       }, 2200);
     } catch (err) {
-      console.error("Marketplace popup submit error:", err);
-      setErrorMsg("Could not submit enquiry right now. Please try again.");
+      if (shield.isBlockedError(err)) {
+        if (err.silentDrop) {
+          setIsSuccess(true);
+          setForm(INITIAL_FORM);
+          shield.resetShield();
+          setTimeout(() => {
+            setIsSuccess(false);
+            onClose?.({ submitted: true });
+          }, 2200);
+        } else {
+          setErrorMsg(err.userMessage);
+        }
+      } else {
+        console.error("Marketplace popup submit error:", err);
+        setErrorMsg("Could not submit enquiry right now. Please try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -390,7 +424,8 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
                   </div>
 
                   {/* Enquiry Form */}
-                  <form onSubmit={handleSubmit} noValidate className="mt-2.5 space-y-2">
+                  <form onSubmit={handleSubmit} noValidate className="relative mt-2.5 space-y-2">
+                    <HoneypotField value={shield.hpValue} onChange={shield.setHpValue} />
                     <InputFieldShell
                       icon={User}
                       showPlaceholder={!form.name}

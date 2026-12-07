@@ -17,6 +17,23 @@ async function verifyToken(token) {
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
+  // ── Immediately short-circuit common WordPress / scanner probes with minimal 404 ──
+  if (
+    pathname.endsWith(".php") ||
+    pathname.startsWith("/wp-") ||
+    pathname.startsWith("/.git") ||
+    pathname === "/.env" ||
+    pathname.startsWith("/phpmyadmin") ||
+    pathname.startsWith("/cgi-bin")
+  ) {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: {
+        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      },
+    });
+  }
+
   // ── Redirect old portal login pages → unified login ───────────
   if (pathname === '/seller-portal/login' || pathname === '/buyer-portal/login') {
     return NextResponse.redirect(new URL('/adminpanel/login', request.url));
@@ -56,5 +73,19 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/adminpanel/:path*', '/seller-portal/:path*', '/buyer-portal/:path*'],
+  matcher: [
+    '/adminpanel',
+    '/adminpanel/((?!login).+)',
+    '/seller-portal/:path*',
+    '/buyer-portal/:path*',
+    '/wp-login.php',
+    '/xmlrpc.php',
+    '/wp-admin/:path*',
+    '/wp-content/:path*',
+    '/wp-includes/:path*',
+    '/.env',
+    '/.git/:path*',
+    '/phpmyadmin/:path*',
+    '/cgi-bin/:path*',
+  ],
 };

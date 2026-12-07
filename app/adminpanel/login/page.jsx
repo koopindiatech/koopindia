@@ -53,7 +53,15 @@ export default function UnifiedLoginPage() {
     setLoading(false);
 
     if (result.success) {
-      if (result.role === "admin") router.replace("/adminpanel");
+      let redirectTarget = "";
+      if (typeof window !== "undefined") {
+        const rawRedirect = new URLSearchParams(window.location.search).get("redirect") || "";
+        if (rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")) {
+          redirectTarget = rawRedirect;
+        }
+      }
+      if (redirectTarget) router.replace(redirectTarget);
+      else if (result.role === "admin") router.replace("/adminpanel");
       else if (result.role === "seller") router.replace("/adminpanel/sellers");
       else if (result.role === "buyer") router.replace("/adminpanel/buyers");
       else router.replace("/adminpanel/leads"); // default user

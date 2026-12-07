@@ -6,6 +6,7 @@ import { collection, addDoc, serverTimestamp, getCountFromServer } from "firebas
 import { CheckCircle, Loader2, Building2, Phone, MapPin, Package, TrendingUp, Users, ArrowRight, Store, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { validateLeadSubmission, recordSuccessfulSubmission } from "@/lib/spamGuard";
 
 const generateSlug = (...candidates) => {
   for (const c of candidates) {
@@ -115,9 +116,31 @@ function RegistrationForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const activeData = tab === "seller" ? seller : buyer;
+    const spamCheck = validateLeadSubmission(
+      {
+        name: activeData.contactName || activeData.companyName,
+        company: activeData.companyName,
+        mobile: activeData.mobile,
+        email: activeData.email,
+        city: activeData.city,
+      },
+      { requireEmail: true }
+    );
+    if (!spamCheck.ok) {
+      if (spamCheck.silentDrop) {
+        setSuccess(true);
+        return;
+      }
+      alert(spamCheck.reason);
+      return;
+    }
+
     setSubmitting(true);
     try {
       if (tab === "seller") {
+        const cleanPhone = spamCheck.cleanedPhone || seller.mobile;
+        const cleanEmail = spamCheck.cleanedEmail || seller.email;
         const countSnap = await getCountFromServer(collection(db, "sellers"));
         const profileId = `KIS${String(countSnap.data().count + 1).padStart(5, '0')}`;
         const sellerSlug = generateSlug(
@@ -130,7 +153,7 @@ function RegistrationForm() {
         const docRef = await addDoc(collection(db, "sellers"), {
           profileId: profileId,
           name: seller.companyName, companyName: seller.companyName,
-          contact: seller.contactName, phone: seller.mobile, email: seller.email,
+          contact: seller.contactName, phone: cleanPhone, email: cleanEmail,
           city: seller.city, state: seller.state, businessType: seller.businessType,
           products: seller.products, expectedOrder: seller.expectedOrder,
           status: "paused", source: "marketplace_registration_page",
@@ -142,8 +165,8 @@ function RegistrationForm() {
           profileId: profileId,
           name: seller.contactName || seller.companyName || "Unknown",
           company: seller.companyName || "",
-          email: seller.email || "",
-          phone: seller.mobile || "",
+          email: cleanEmail || "",
+          phone: cleanPhone || "",
           location: `${seller.city || ''} ${seller.state !== "Select State" ? seller.state : ''}`.trim(),
           service: seller.businessType || "Seller Listing",
           requirements: seller.products || "",
@@ -157,6 +180,7 @@ function RegistrationForm() {
           assignedToSellerName: null,
           assignedTo: null
         });
+        recordSuccessfulSubmission(cleanPhone, cleanEmail);
 
         // Create User Credential
         if (seller.email && seller.password) {
@@ -183,6 +207,8 @@ function RegistrationForm() {
         }
 
       } else {
+        const cleanBuyerPhone = spamCheck.cleanedPhone || buyer.mobile;
+        const cleanBuyerEmail = spamCheck.cleanedEmail || buyer.email;
         const countSnap = await getCountFromServer(collection(db, "buyers"));
         const profileId = `KIB${String(countSnap.data().count + 1).padStart(5, '0')}`;
         const buyerSlug = generateSlug(
@@ -195,7 +221,7 @@ function RegistrationForm() {
         const docRef = await addDoc(collection(db, "buyers"), {
           profileId: profileId,
           buyerName: buyer.companyName, contactName: buyer.contactName,
-          phone: buyer.mobile, email: buyer.email, city: buyer.city, state: buyer.state,
+          phone: cleanBuyerPhone, email: cleanBuyerEmail, city: buyer.city, state: buyer.state,
           buyerType: buyer.buyerType, requirements: buyer.requirements,
           currentBrands: buyer.currentBrands, purchaseRequirement: buyer.purchaseRequirement,
           purchaseLocation: buyer.purchaseLocation, deliveryLocation: buyer.deliveryLocation,
@@ -209,8 +235,8 @@ function RegistrationForm() {
           profileId: profileId,
           name: buyer.contactName || buyer.companyName || "Unknown",
           company: buyer.companyName || "",
-          email: buyer.email || "",
-          phone: buyer.mobile || "",
+          email: cleanBuyerEmail || "",
+          phone: cleanBuyerPhone || "",
           location: `${buyer.city || ''} ${buyer.state !== "Select State" ? buyer.state : ''}`.trim(),
           service: buyer.buyerType || "Buyer Listing",
           requirements: buyer.requirements || "",
@@ -224,6 +250,7 @@ function RegistrationForm() {
           assignedToBuyerName: null,
           assignedTo: null
         });
+        recordSuccessfulSubmission(cleanBuyerPhone, cleanBuyerEmail);
 
         // Create User Credential
         if (buyer.email && buyer.password) {
@@ -673,10 +700,10 @@ export default function RegistrationPage() {
           </Link>
 
           <h1 className="text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-            Join India's Fastest Growing B2B Network.
+            Join India&apos;s Fastest Growing B2B Network.
           </h1>
           <p className="text-blue-100/80 text-base max-w-md leading-relaxed mb-8">
-            Whether you are a manufacturer looking for distributors, or a buyer looking for trusted brands—you've come to the right place.
+            Whether you are a manufacturer looking for distributors, or a buyer looking for trusted brands—you&apos;ve come to the right place.
           </p>
 
           <div className="space-y-4">

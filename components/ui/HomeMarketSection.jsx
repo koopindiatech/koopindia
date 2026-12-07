@@ -114,8 +114,8 @@ export function HomeLatestSellers() {
           <div ref={resultsRef} className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <p className="text-sm font-bold text-[#1e3a5f]">
               {searching ? "Searching..." : results.length > 0
-                ? <>{results.length} seller{results.length !== 1 ? "s" : ""} found for <span className="text-[#F97316]">"{search}"</span></>
-                : <>No sellers found for <span className="text-[#F97316]">"{search}"</span></>
+                ? <>{results.length} seller{results.length !== 1 ? "s" : ""} found for <span className="text-[#F97316]">&ldquo;{search}&rdquo;</span></>
+                : <>No sellers found for <span className="text-[#F97316]">&ldquo;{search}&rdquo;</span></>
               }
             </p>
             <button onClick={clear} className="text-xs font-bold text-gray-400 hover:text-gray-700 border border-gray-200 px-3 py-1 rounded-lg">
@@ -247,8 +247,8 @@ export function HomeLatestBuyers() {
           <div ref={resultsRef} className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <p className="text-sm font-bold text-[#1e3a5f]">
               {searching ? "Searching..." : results.length > 0
-                ? <>{results.length} buyer{results.length !== 1 ? "s" : ""} found for <span className="text-[#F97316]">"{search}"</span></>
-                : <>No buyers found for <span className="text-[#F97316]">"{search}"</span></>
+                ? <>{results.length} buyer{results.length !== 1 ? "s" : ""} found for <span className="text-[#F97316]">&ldquo;{search}&rdquo;</span></>
+                : <>No buyers found for <span className="text-[#F97316]">&ldquo;{search}&rdquo;</span></>
               }
             </p>
             <button onClick={clear} className="text-xs font-bold text-gray-400 hover:text-gray-700 border border-gray-200 px-3 py-1 rounded-lg">
@@ -258,8 +258,8 @@ export function HomeLatestBuyers() {
         )}
 
                 {searching ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {[...Array(6)].map((_, i) => <Skeleton key={i} cls="h-44" />)}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} cls="h-64" />)}
           </div>
         ) : results !== null && results.length === 0 ? (
           <div className="text-center py-10">
@@ -271,10 +271,10 @@ export function HomeLatestBuyers() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {loading && results === null
-              ? [...Array(10)].map((_, i) => <Skeleton key={i} cls="h-56" />)
-              : display.slice(0, 10).map(b => <BuyerCard key={b.id} b={b} />)
+              ? [...Array(8)].map((_, i) => <Skeleton key={i} cls="h-64" />)
+              : display.slice(0, 8).map(b => <BuyerCard key={b.id} b={b} />)
             }
           </div>
         )}
