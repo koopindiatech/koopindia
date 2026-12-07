@@ -9,7 +9,8 @@ import {
   collection, query, where, getDocs, getDoc, addDoc, serverTimestamp, increment, updateDoc, doc,
 } from "firebase/firestore";
 import { useAuthUser } from "../../adminpanel/lib/auth";
-import { checkSellerToBuyerAccess, KOOP_SUPPORT_PHONE, maskBuyerName, getBuyerInitials, maskTextWithBuyerName } from "../../../lib/categoryAccess";
+import { checkSellerToBuyerAccess, KOOP_SUPPORT_PHONE, maskBuyerName, getBuyerInitials, maskTextWithBuyerName, buildMaskedPublicBuyer } from "../../../lib/categoryAccess";
+import { isJunkOrScannerSlug } from "../../../lib/ssrUtils";
 import { useSpamShield, HoneypotField } from "@/components/forms/SpamShieldFields";
 
 const getImg = (url) => url;
@@ -42,9 +43,18 @@ const INDIA_STATES = [
   "Delhi NCR", "Jammu & Kashmir", "Ladakh", "Chandigarh",
 ];
 
+const normalizeBuyerStatus = (s) => String(s || "").trim().toLowerCase();
+const isHiddenBuyerStatus = (b) => {
+  if (!b) return true;
+  const st = normalizeBuyerStatus(b.status);
+  return st === "paused" || st === "draft";
+};
+
 export default function BuyerClientPage({ initialBuyer }) {
   const { slug } = useParams();
   const [unlockedBuyer, setUnlockedBuyer] = useState(null);
+  const [publicBuyer, setPublicBuyer] = useState(null);
+  const [checkingLiveStatus, setCheckingLiveStatus] = useState(false);
   const [formData, setFormData] = useState({
     name: "", companyName: "", email: "", phone: "", productCategory: "", message: "",
   });
@@ -58,7 +68,9 @@ export default function BuyerClientPage({ initialBuyer }) {
   const [accessRequested, setAccessRequested] = useState(false);
   const inquiryShield = useSpamShield({ requireMath: false });
 
-  const buyer = isLoggedIn ? (unlockedBuyer || initialBuyer) : initialBuyer;
+  const buyer = isLoggedIn
+    ? (unlockedBuyer || publicBuyer || initialBuyer)
+    : (publicBuyer || initialBuyer);
   const effectiveUserListing = currentUser?.role === "seller" ? userListing : null;
 
   useEffect(() => {
@@ -146,6 +158,59 @@ export default function BuyerClientPage({ initialBuyer }) {
     };
   }, [isLoggedIn, initialBuyer, currentUser, effectiveUserListing, hasDirectContactAccess]);
 
+  // Recover from stale ISR cache (e.g. page cached while paused/draft before admin published live)
+  useEffect(() => {
+    if (!isHiddenBuyerStatus(initialBuyer)) return;
+    if (isLoggedIn && initialBuyer?.id) return;
+    if (!initialBuyer?.id && (!slug || isJunkOrScannerSlug(String(slug)))) return;
+
+    let isCancelled = false;
+    setCheckingLiveStatus(true);
+
+    const checkLiveStatus = async () => {
+      try {
+        let docId = "";
+        let rawData = null;
+
+        if (initialBuyer?.id) {
+          const snap = await getDoc(doc(db, "buyers", initialBuyer.id));
+          if (snap.exists()) {
+            docId = snap.id;
+            rawData = snap.data();
+          }
+        } else {
+          const q = query(collection(db, "buyers"), where("slug", "==", slug));
+          const snap = await getDocs(q);
+          if (!snap.empty) {
+            docId = snap.docs[0].id;
+            rawData = snap.docs[0].data();
+          }
+        }
+
+        if (!isCancelled && rawData) {
+          const freshStatus = String(rawData.status || "").trim().toLowerCase();
+          if (freshStatus !== "paused" && freshStatus !== "draft") {
+            setPublicBuyer({
+              ...(initialBuyer || {}),
+              ...buildMaskedPublicBuyer(rawData, { id: docId, slug: String(slug || "") }),
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Error refreshing buyer listing visibility:", err);
+      } finally {
+        if (!isCancelled) {
+          setCheckingLiveStatus(false);
+        }
+      }
+    };
+
+    checkLiveStatus();
+    return () => {
+      isCancelled = true;
+    };
+  }, [isLoggedIn, initialBuyer, slug]);
+
   // Public / non-authorized: Koop India helpline phone, NO email
   // Authorized (Admin, Category-matched Live Seller, Assigned Seller, or Owner): Real buyer phone and email
   const displayPhone = hasDirectContactAccess
@@ -188,11 +253,12 @@ export default function BuyerClientPage({ initialBuyer }) {
     }
   };
 
+  const activeViewBuyerId = !isHiddenBuyerStatus(buyer) && buyer?.id ? buyer.id : "";
   useEffect(() => {
-    if (initialBuyer?.id) {
-      updateDoc(doc(db, "buyers", initialBuyer.id), { views: increment(1) }).catch(() => {});
+    if (activeViewBuyerId) {
+      updateDoc(doc(db, "buyers", activeViewBuyerId), { views: increment(1) }).catch(() => {});
     }
-  }, [initialBuyer?.id]);
+  }, [activeViewBuyerId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -237,7 +303,20 @@ export default function BuyerClientPage({ initialBuyer }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!buyer || buyer.status === "paused" || buyer.status === "draft") return (
+  if (checkingLiveStatus && isHiddenBuyerStatus(buyer)) return (
+    <>
+      <MarketplaceHeader />
+      <div className="min-h-screen pt-16 flex items-center justify-center bg-gray-50">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-4 border-gray-200 border-t-orange-500 rounded-full animate-spin mx-auto" />
+          <p className="text-gray-500 text-sm font-medium">Loading buyer profile...</p>
+        </div>
+      </div>
+      <MarketplaceFooter />
+    </>
+  );
+
+  if (isHiddenBuyerStatus(buyer)) return (
     <>
       <MarketplaceHeader />
       <div className="min-h-screen pt-16 flex items-center justify-center bg-gray-50">
@@ -370,20 +449,6 @@ export default function BuyerClientPage({ initialBuyer }) {
                           </div>
                         )}
                         <h1 className="text-xl sm:text-2xl font-black text-gray-900 leading-tight break-words">{displayBuyerName}</h1>
-                        {!isLoggedIn && (
-                          <div className="mt-1.5 flex items-center flex-wrap gap-2">
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                              🔒 Complete name &amp; contact hidden
-                            </span>
-                            <Link
-                              href={`/adminpanel/login?redirect=/buyers/${slug}`}
-                              prefetch={false}
-                              className="text-[11px] font-extrabold text-orange-600 hover:text-orange-700 underline underline-offset-2"
-                            >
-                              Login to Koop India to view →
-                            </Link>
-                          </div>
-                        )}
                         {buyer.tagline && <p className="text-gray-500 text-sm mt-0.5 break-words">{buyer.tagline}</p>}
                         <div className="flex items-center gap-2 mt-1.5">
                           <StarRating rating={rating} />

@@ -14,6 +14,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { getCurrentUser } from "../lib/auth";
 import imageCompression from 'browser-image-compression';
 import { extractSellerCategories, extractBuyerCategories, isCategoryMatch, matchCategory, matchState, matchCity, CATEGORIES, CATEGORY_SUBCATEGORIES, FILTER_STATES } from "../../../lib/categoryAccess";
+import { triggerRevalidate, buildBuyerRevalidatePaths, buildSellerRevalidatePaths } from "../../../lib/revalidateClient";
 import dynamic from 'next/dynamic';
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -689,6 +690,7 @@ export default function SellersPage() {
           });
         }
       }
+      triggerRevalidate(buildSellerRevalidatePaths(slug, editing?.slug));
       if (user?.role === "seller") {
         alert("Listing updated successfully!");
         setFormOpen(true);
@@ -705,6 +707,7 @@ export default function SellersPage() {
   const toggleStatus = async (id, current) => {
     const next = current === "live" ? "paused" : "live";
     const now = new Date();
+    const sellerItem = sellers.find((s) => s.id === id);
     await updateDoc(doc(db, "sellers", id), { status: next, updatedAt: serverTimestamp() });
     setSellers((p) => {
       const item = p.find((s) => s.id === id);
@@ -713,6 +716,7 @@ export default function SellersPage() {
       const rest = p.filter((s) => s.id !== id);
       return [updated, ...rest];
     });
+    triggerRevalidate(buildSellerRevalidatePaths(sellerItem?.slug));
 
     // Sync linked seller_users status
     try {
@@ -741,6 +745,7 @@ export default function SellersPage() {
   const toggleFeatured = async (id, current) => {
     const next = !current;
     const now = new Date();
+    const sellerItem = sellers.find((s) => s.id === id);
     await updateDoc(doc(db, "sellers", id), { isFeatured: next, updatedAt: serverTimestamp() });
     setSellers((p) => {
       const item = p.find((s) => s.id === id);
@@ -749,13 +754,16 @@ export default function SellersPage() {
       const rest = p.filter((s) => s.id !== id);
       return [updated, ...rest];
     });
+    triggerRevalidate(buildSellerRevalidatePaths(sellerItem?.slug));
     setMenuId(null);
   };
 
   const handleDelete = async () => {
     if (!delId) return;
+    const deletedSeller = sellers.find((s) => s.id === delId);
     await deleteDoc(doc(db, "sellers", delId));
     setSellers((p) => p.filter((s) => s.id !== delId));
+    triggerRevalidate(buildSellerRevalidatePaths(deletedSeller?.slug));
     setDelId(null);
   };
 
@@ -771,6 +779,10 @@ export default function SellersPage() {
       await addDoc(collection(db, "buyers"), newBuyerData);
       await deleteDoc(doc(db, "sellers", sellerId));
       setSellers((p) => p.filter((s) => s.id !== sellerId));
+      triggerRevalidate([
+        ...buildSellerRevalidatePaths(sellerToTransfer?.slug),
+        ...buildBuyerRevalidatePaths(sellerToTransfer?.slug),
+      ]);
       setMenuId(null);
       alert("Successfully transferred to Buyers section.");
     } catch (error) {

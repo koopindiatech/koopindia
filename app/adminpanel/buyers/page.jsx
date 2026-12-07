@@ -18,6 +18,7 @@ import imageCompression from 'browser-image-compression';
 import dynamic from 'next/dynamic';
 import * as XLSX from 'xlsx';
 import { extractSellerCategories, extractBuyerCategories, isCategoryMatch, matchCategory, matchState, matchCity, CATEGORIES, CATEGORY_SUBCATEGORIES, PRODUCT_CATEGORY_ICONS, FILTER_STATES } from "../../../lib/categoryAccess";
+import { triggerRevalidate, buildBuyerRevalidatePaths, buildSellerRevalidatePaths } from "../../../lib/revalidateClient";
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -671,7 +672,7 @@ function ExcelImportModal({ onClose, onSuccess }) {
           assignedTo: null,
         });
 
-        success.push({ name: r.buyerName, id: docRef.id });
+        success.push({ name: r.buyerName, id: docRef.id, slug });
       } catch (err) {
         console.error("Import row error:", err);
         errors.push({ name: rows[i].buyerName, reason: err.message });
@@ -680,7 +681,10 @@ function ExcelImportModal({ onClose, onSuccess }) {
 
     setImporting(false);
     setResults({ success, skipped, errors });
-    if (success.length > 0) onSuccess();
+    if (success.length > 0) {
+      triggerRevalidate(success.flatMap((s) => buildBuyerRevalidatePaths(s.slug)));
+      onSuccess();
+    }
   };
 
   return (
@@ -1493,6 +1497,7 @@ export default function BuyersAdminPage() {
           });
         }
       }
+      triggerRevalidate(buildBuyerRevalidatePaths(slug, editing?.slug));
       if (user?.role === "buyer") {
         alert("Profile updated successfully!");
         setFormOpen(true);
@@ -1509,6 +1514,7 @@ export default function BuyersAdminPage() {
     if (!id) return;
     const next = current === "live" ? "paused" : "live";
     const now = new Date();
+    const buyerItem = buyers.find((b) => b.id === id);
     try {
       await updateDoc(doc(db, "buyers", id), { status: next, updatedAt: serverTimestamp() });
       setBuyers((p) => {
@@ -1518,6 +1524,7 @@ export default function BuyersAdminPage() {
         const rest = p.filter((b) => b.id !== id);
         return [updated, ...rest];
       });
+      triggerRevalidate(buildBuyerRevalidatePaths(buyerItem?.slug));
     } catch (err) {
       console.error("Failed to update buyer listing status:", err);
       alert("Failed to update status: " + (err?.message || "Error occurred"));
@@ -1552,6 +1559,7 @@ export default function BuyersAdminPage() {
   const toggleFeatured = async (id, current) => {
     const next = !current;
     const now = new Date();
+    const buyerItem = buyers.find((b) => b.id === id);
     await updateDoc(doc(db, "buyers", id), { isFeatured: next, updatedAt: serverTimestamp() });
     setBuyers((p) => {
       const item = p.find((b) => b.id === id);
@@ -1560,13 +1568,16 @@ export default function BuyersAdminPage() {
       const rest = p.filter((b) => b.id !== id);
       return [updated, ...rest];
     });
+    triggerRevalidate(buildBuyerRevalidatePaths(buyerItem?.slug));
     setMenuId(null);
   };
 
   const handleDelete = async () => {
     if (!delId) return;
+    const deletedBuyer = buyers.find((b) => b.id === delId);
     await deleteDoc(doc(db, "buyers", delId));
     setBuyers((p) => p.filter((b) => b.id !== delId));
+    triggerRevalidate(buildBuyerRevalidatePaths(deletedBuyer?.slug));
     setDelId(null);
   };
 
@@ -1640,6 +1651,10 @@ export default function BuyersAdminPage() {
       await addDoc(collection(db, "sellers"), newSellerData);
       await deleteDoc(doc(db, "buyers", buyerId));
       setBuyers((p) => p.filter((b) => b.id !== buyerId));
+      triggerRevalidate([
+        ...buildBuyerRevalidatePaths(buyerToTransfer?.slug),
+        ...buildSellerRevalidatePaths(buyerToTransfer?.slug),
+      ]);
       setMenuId(null);
       alert("Successfully transferred to Sellers section.");
     } catch (error) {

@@ -6,6 +6,7 @@ import { db } from "../../lib/firebase";
 import { collection, query, where, getDocs, getDoc, updateDoc, doc, increment, addDoc, serverTimestamp } from "firebase/firestore";
 import { getCurrentUser } from "../adminpanel/lib/auth";
 import { checkBuyerToSellerAccess, KOOP_SUPPORT_PHONE } from "../../lib/categoryAccess";
+import { isJunkOrScannerSlug } from "../../lib/ssrUtils";
 import { validateLeadSubmission, recordSuccessfulSubmission } from "../../lib/spamGuard";
 
 const ini = (n = "") => n.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
@@ -24,6 +25,8 @@ const formatRichHtml = (html = "") => {
     .replace(/&nbsp;/g, " ")
     .replace(/\u00A0/g, " ");
 };
+
+const isSellerPaused = (s) => !s || String(s.status || "").trim().toLowerCase() === "paused";
 
 export default function SellerClientPage({ initialSeller }) {
   const { slug } = useParams();
@@ -94,6 +97,54 @@ export default function SellerClientPage({ initialSeller }) {
   const prodDropRef = useRef(null);
 
   useEffect(() => {
+    if (!isSellerPaused(initialSeller)) return;
+    if (!initialSeller?.id && (!slug || isJunkOrScannerSlug(String(slug)))) return;
+
+    let isCancelled = false;
+    setLoading(true);
+
+    const checkLiveSeller = async () => {
+      try {
+        let docId = "";
+        let rawData = null;
+
+        if (initialSeller?.id) {
+          const snap = await getDoc(doc(db, "sellers", initialSeller.id));
+          if (snap.exists()) {
+            docId = snap.id;
+            rawData = snap.data();
+          }
+        } else {
+          const q = query(collection(db, "sellers"), where("slug", "==", slug));
+          const snap = await getDocs(q);
+          if (!snap.empty) {
+            docId = snap.docs[0].id;
+            rawData = snap.docs[0].data();
+          }
+        }
+
+        if (!isCancelled && rawData) {
+          const freshStatus = String(rawData.status || "").trim().toLowerCase();
+          if (freshStatus !== "paused") {
+            setSeller({ id: docId, ...rawData });
+          }
+        }
+      } catch (err) {
+        console.error("Error refreshing seller visibility:", err);
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    checkLiveSeller();
+    return () => {
+      isCancelled = true;
+    };
+  }, [initialSeller, slug]);
+
+  useEffect(() => {
     if (seller && seller.id) {
       updateDoc(doc(db, "sellers", seller.id), { views: increment(1) }).catch(console.error);
     }
@@ -143,7 +194,7 @@ export default function SellerClientPage({ initialSeller }) {
     </div>
   );
 
-  if (!seller || seller.status === "paused") return (
+  if (isSellerPaused(seller)) return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center space-y-3">
         <div className="text-5xl">🏪</div>
