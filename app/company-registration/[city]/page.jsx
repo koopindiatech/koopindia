@@ -25,8 +25,8 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const title = `Company Registration in ${city.name} – Pvt Ltd, OPC & LLP | Koop India`;
-  const description = `Register your Private Limited Company, OPC or LLP in ${city.name}, ${city.state}. 100% online MCA SPICe+ filing, ${city.state} stamp duty, COI in ${city.timeline} by Koop India CA/CS experts.`;
+  const title = `Company Registration in ${city.name} – Consultant & Services | Koop India`;
+  const description = `Trusted company registration consultant in ${city.name}, ${city.state}. Register Private Limited Company, OPC or LLP 100% online via MCA SPICe+ in ${city.timeline} with Koop India CA/CS experts.`;
   const canonicalUrl = `https://www.koopindia.com/company-registration/${city.slug}`;
 
   return {
@@ -113,8 +113,10 @@ export default async function CompanyRegistrationCityPage({ params }) {
       priceRange: "₹₹",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Delhi",
-        addressRegion: "Delhi",
+        streetAddress: city.slug === "noida" ? "C-3, Third Floor, Sector 6" : "D-455, Pul Prahladpur",
+        addressLocality: city.slug === "noida" ? "Noida" : "New Delhi",
+        addressRegion: city.slug === "noida" ? "Uttar Pradesh" : "Delhi",
+        postalCode: city.slug === "noida" ? "201301" : "110044",
         addressCountry: "IN",
       },
       areaServed: {

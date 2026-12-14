@@ -252,6 +252,8 @@ export default function SellerClientPage({ initialSeller }) {
   const statsValueColor = seller.statsValueColor || "";
   const statsTextColor = seller.statsTextColor || "";
   const aboutTextColor = seller.aboutTextColor || "#374151";
+  const aboutHtmlContent = seller.about || seller.aboutHtml || seller.description || "";
+  const homeAboutContent = seller.homeAbout || aboutHtmlContent;
   const whyCards = (seller.whyCards || []).filter(c => c.title);
   const whyBgColor = seller.whyBgColor || "#f5f0e8";
   const whyTitle = seller.whyTitle || "";
@@ -663,18 +665,18 @@ export default function SellerClientPage({ initialSeller }) {
             </div>
           )}
 
-          {(seller.homeAbout || seller.about || seller.description) && (
+          {homeAboutContent && (
             <div className="py-12 px-5" style={{ backgroundColor: homeBg }}>
               <div className="max-w-7xl mx-auto text-center">
                 <p className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: pc }}>About Us</p>
-                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-5">{seller.name}</h2>
-                {/<[a-z][\s\S]*>/i.test(seller.homeAbout || seller.about || seller.description || "") ? (
+                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-5">{seller.name}</h1>
+                {/<[a-z][\s\S]*>/i.test(homeAboutContent) ? (
                   <div
                     className="prose max-w-7xl mx-auto text-base leading-relaxed text-gray-700 break-words [&>p]:mb-3 [&>p:last-child]:mb-0"
-                    dangerouslySetInnerHTML={{ __html: formatRichHtml(seller.homeAbout || seller.about || seller.description) }}
+                    dangerouslySetInnerHTML={{ __html: formatRichHtml(homeAboutContent) }}
                   />
                 ) : (
-                  <p className="text-gray-700 leading-relaxed text-base max-w-7xl mx-auto break-words">{formatRichHtml(seller.homeAbout || seller.about || seller.description)}</p>
+                  <p className="text-gray-700 leading-relaxed text-base max-w-7xl mx-auto break-words">{formatRichHtml(homeAboutContent)}</p>
                 )}
               </div>
             </div>
@@ -764,7 +766,7 @@ export default function SellerClientPage({ initialSeller }) {
       {tab === "about" && !selProd && (
         <div style={{ backgroundColor: aboutBg }}>
           {/* About banner top-right + text left layout */}
-          {(seller.about || seller.description) && (
+          {aboutHtmlContent && (
             <div className="py-16" style={{ backgroundColor: aboutBg }}>
               <div className="max-w-7xl mx-auto px-5 sm:px-8">
                 <p className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: pc }}>About Us</p>
@@ -789,14 +791,14 @@ export default function SellerClientPage({ initialSeller }) {
                         decoding="async" />
                     </div>
                   )}
-                  {/<[a-z][\s\S]*>/i.test(seller.about || seller.description || "") ? (
+                  {/<[a-z][\s\S]*>/i.test(aboutHtmlContent) ? (
                     <div
                       className="prose max-w-none text-base leading-relaxed break-words [&>p]:mb-4 [&>p:last-child]:mb-0 [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5 [&>h1]:text-2xl [&>h2]:text-xl [&>h3]:text-lg [&>h1]:font-black [&>h2]:font-black [&>h3]:font-black"
                       style={{ color: aboutTextColor }}
-                      dangerouslySetInnerHTML={{ __html: formatRichHtml(seller.about || seller.description || "") }}
+                      dangerouslySetInnerHTML={{ __html: formatRichHtml(aboutHtmlContent) }}
                     />
                   ) : (
-                    formatRichHtml(seller.about || seller.description || "").split(/\n\n+/).filter(p => p.trim()).map((para, pi) => (
+                    formatRichHtml(aboutHtmlContent).split(/\n\n+/).filter(p => p.trim()).map((para, pi) => (
                       <p key={pi} className="leading-relaxed text-base mb-4 last:mb-0 break-words" style={{ color: aboutTextColor }}>{para.trim()}</p>
                     ))
                   )}

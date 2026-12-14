@@ -2,48 +2,80 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 import { CITIES_LIST } from "@/lib/companyRegistrationCities";
 import { FSSAI_CITIES_LIST } from "@/lib/fssaiRegistrationCities";
+import { GST_CITIES_LIST } from "@/lib/gstRegistrationCities";
+import { TRADEMARK_CITIES_LIST } from "@/lib/trademarkRegistrationCities";
+import { getLiveSitemapEntries } from "@/lib/ssrUtils";
 
 export const revalidate = 86400;
 
 export default async function sitemap() {
   const baseUrl = "https://www.koopindia.com";
-  const lastModified = new Date("2026-11-26T00:00:00.000Z");
+  const lastModified = new Date("2026-12-14T00:00:00.000Z");
 
   let blogEntries = [];
+  let sellerEntries = [];
   try {
-    const snap = await Promise.race([
-      getDocs(collection(db, "blogs")),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3500)),
+    const [blogSnap, liveSellers] = await Promise.all([
+      Promise.race([
+        getDocs(collection(db, "blogs")),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3500)),
+      ]).catch(() => null),
+      getLiveSitemapEntries("sellers", { max: 2000, excludeReservedRoot: true }),
     ]);
-    blogEntries = snap.docs
-      .map((d) => ({ id: d.id, ...d.data() }))
-      .filter((b) => {
-        if (!b.title && !b.seo?.metaTitle) return false;
-        if (b.status && String(b.status).toLowerCase() === "draft") return false;
-        return true;
-      })
-      .map((b) => ({
-        url: `${baseUrl}/blog/${b.slug || b.id}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly",
-        priority: 0.75,
-      }));
+
+    if (blogSnap) {
+      blogEntries = blogSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((b) => {
+          if (!b.title && !b.seo?.metaTitle) return false;
+          if (b.status && String(b.status).toLowerCase() === "draft") return false;
+          return true;
+        })
+        .map((b) => ({
+          url: `${baseUrl}/blog/${b.slug || b.id}`,
+          lastModified,
+          changeFrequency: "weekly",
+          priority: 0.75,
+        }));
+    }
+
+    sellerEntries = liveSellers.map((s) => ({
+      url: `${baseUrl}/${s.slug}`,
+      lastModified: s.lastModified || lastModified,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
   } catch {
     blogEntries = [];
+    sellerEntries = [];
   }
 
   const cityEntries = CITIES_LIST.map((c) => ({
     url: `${baseUrl}/company-registration/${c.slug}`,
-    lastModified: new Date("2026-11-26T00:00:00.000Z"),
+    lastModified,
     changeFrequency: "weekly",
-    priority: 0.9,
+    priority: 0.85,
   }));
 
   const fssaiCityEntries = FSSAI_CITIES_LIST.map((c) => ({
     url: `${baseUrl}/fssai-registration/${c.slug}`,
-    lastModified: new Date("2026-11-26T00:00:00.000Z"),
+    lastModified,
     changeFrequency: "weekly",
-    priority: 0.9,
+    priority: 0.85,
+  }));
+
+  const gstCityEntries = GST_CITIES_LIST.map((c) => ({
+    url: `${baseUrl}/gst-registration/${c.slug}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  const trademarkCityEntries = TRADEMARK_CITIES_LIST.map((c) => ({
+    url: `${baseUrl}/trademark-registration/${c.slug}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.85,
   }));
 
   return [
@@ -167,17 +199,17 @@ export default async function sitemap() {
     {
       url: `${baseUrl}/documentation-compliance/company-registration-services`,
       lastModified,
-      priority: 0.8,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/gst-registration`,
       lastModified,
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/documentation-compliance/fssai-license`,
       lastModified,
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/iso-certification`,
@@ -234,6 +266,9 @@ export default async function sitemap() {
     },
     ...cityEntries,
     ...fssaiCityEntries,
+    ...gstCityEntries,
+    ...trademarkCityEntries,
+    ...sellerEntries,
     ...blogEntries,
   ];
 }

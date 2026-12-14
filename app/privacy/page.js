@@ -1,5 +1,14 @@
 import React from "react";
 
+export const metadata = {
+  title: "Privacy Policy | Koop India",
+  description:
+    "Read Koop India's Privacy Policy regarding data collection, usage, security, and user rights across our B2B marketplace and business compliance services.",
+  alternates: {
+    canonical: "https://www.koopindia.com/privacy",
+  },
+};
+
 const sections = [
   {
     title: "Information We Collect",

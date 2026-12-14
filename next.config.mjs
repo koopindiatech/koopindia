@@ -138,8 +138,28 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/company-registration/delhi",
+        destination: "/documentation-compliance/company-registration-services",
+        permanent: true,
+      },
+      {
         source: "/company-registration",
         destination: "/documentation-compliance/company-registration-services",
+        permanent: true,
+      },
+      {
+        source: "/company-registration-in-delhi",
+        destination: "/documentation-compliance/company-registration-services",
+        permanent: true,
+      },
+      {
+        source: "/company-registration-in-bangalore",
+        destination: "/company-registration/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/company-registration-in-:city",
+        destination: "/company-registration/:city",
         permanent: true,
       },
       {
@@ -158,6 +178,96 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/fssai-registration-in-delhi",
+        destination: "/documentation-compliance/fssai-license",
+        permanent: true,
+      },
+      {
+        source: "/fssai-registration-in-bangalore",
+        destination: "/fssai-registration/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/fssai-registration-in-:city",
+        destination: "/fssai-registration/:city",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration/bangalore",
+        destination: "/gst-registration/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration/gurgaon",
+        destination: "/gst-registration/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration/delhi",
+        destination: "/gst-registration",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration-in-delhi",
+        destination: "/gst-registration",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration-in-bangalore",
+        destination: "/gst-registration/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration-in-gurgaon",
+        destination: "/gst-registration/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/gst-registration-in-:city",
+        destination: "/gst-registration/:city",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration/bangalore",
+        destination: "/trademark-registration/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration/gurgaon",
+        destination: "/trademark-registration/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration/delhi",
+        destination: "/trademark-registration",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration-in-delhi",
+        destination: "/trademark-registration",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration-in-bangalore",
+        destination: "/trademark-registration/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration-in-gurgaon",
+        destination: "/trademark-registration/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/trademark-registration-in-:city",
+        destination: "/trademark-registration/:city",
+        permanent: true,
+      },
+      {
+        source: "/sellers/:slug",
+        destination: "/:slug",
+        permanent: true,
+      },
+      {
         source: "/apple-touch-icon.png",
         destination: "/favican.png",
         permanent: true,
@@ -171,14 +281,6 @@ const nextConfig = {
   },
   async rewrites() {
     return [
-      {
-        source: "/company-registration-in-:city",
-        destination: "/company-registration/:city",
-      },
-      {
-        source: "/fssai-registration-in-:city",
-        destination: "/fssai-registration/:city",
-      },
       {
         source: "/rss.xml",
         destination: "/feed.xml",

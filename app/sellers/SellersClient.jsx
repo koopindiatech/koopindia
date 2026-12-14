@@ -52,7 +52,10 @@ const matchSellerCategories = (s, catList) => {
   return catList.some(cat => matchCategory(sellerCats, cat));
 };
 
-export default function SellersClient() {
+export default function SellersClient({
+  initialSellers = null,
+  initialTotalCount = null,
+} = {}) {
   const {
     items: sellers,
     loading,
@@ -66,7 +69,13 @@ export default function SellersClient() {
     allLoaded,
     goToPage,
     loadAllForFiltering,
-  } = usePaginatedDirectory("sellers", 100);
+  } = usePaginatedDirectory(
+    "sellers",
+    100,
+    initialSellers && initialSellers.length > 0
+      ? { items: initialSellers, totalCount: initialTotalCount }
+      : null
+  );
   const [filterPage, setFilterPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);

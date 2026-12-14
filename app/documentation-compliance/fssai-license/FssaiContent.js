@@ -48,14 +48,14 @@ function useFadeIn() {
   return [ref, visible];
 }
 
-// Animated counter component
+// Animated counter component (renders final metric immediately in SSR HTML for SEO)
 function Counter({ end, suffix = "" }) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(end);
   const [ref, visible] = useFadeIn();
   useEffect(() => {
     if (!visible) return;
-    let start = 0;
-    const step = Math.ceil(end / 60);
+    let start = Math.floor(end * 0.7);
+    const step = Math.max(1, Math.ceil((end - start) / 25));
     const id = setInterval(() => {
       start += step;
       if (start >= end) {
@@ -106,16 +106,16 @@ function FAQ({ q, a }) {
   );
 }
 
-// Scroll-triggered fade animation wrapper
+// Content wrapper keeping sections immediately visible (opacity: 1) in SSR & initial paint for SEO
 function Fade({ children, delay = 0 }) {
   const [ref, visible] = useFadeIn();
   return (
     <div
       ref={ref}
       style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(24px)",
-        transition: `opacity 0.5s ease ${delay}ms, transform 0.5s ease ${delay}ms`,
+        opacity: 1,
+        transform: visible ? "translateY(0)" : "translateY(6px)",
+        transition: `transform 0.4s ease ${delay}ms`,
       }}
     >
       {children}
@@ -428,9 +428,9 @@ const FSSAILicensePage = () => {
                 className="mb-4 font-extrabold leading-[1.1] text-white"
                 style={{ fontSize: "clamp(24px,4vw,46px)" }}
               >
-                FSSAI License Registration in{" "}
-                <span className="gradient-text">Delhi</span> & Food License
-                Consultant
+                FSSAI Registration Consultant in{" "}
+                <span className="gradient-text">Delhi</span> &amp; Food License
+                Expert
               </h1>
 
                             <p className="mb-2 text-sm font-semibold text-slate-400">
@@ -442,19 +442,16 @@ const FSSAILicensePage = () => {
                 className="mx-auto p-6 mb-8 max-w-[1260px] text-sm leading-relaxed text-slate-300"
                 style={{ fontSize: "clamp(13px,1.5vw,15px)" }}
               >
-                Koop India is Delhi's most trusted{" "}
+                Koop India is a trusted{" "}
                 <strong className="text-white">
-                  FSSAI registration consultant
+                  FSSAI registration consultant in Delhi &amp; India
                 </strong>{" "}
                 offering expert guidance on{" "}
                 <strong className="text-white">
-                  food license registration in Delhi
+                  food license registration
                 </strong>{" "}
-                via the FoSCoS portal. Whether you need a{" "}
-                <strong className="text-white">
-                  FSSAI certificate in Delhi
-                </strong>{" "}
-                for your restaurant, cloud kitchen, home bakery, or food
+                via the FoSCoS portal. Whether you need a food safety license for
+                your restaurant, cloud kitchen, home bakery, or food
                 manufacturing unit — we handle everything end-to-end with 100%
                 compliance and fast delivery.
               </p>
@@ -1009,64 +1006,6 @@ const FSSAILicensePage = () => {
                   ))}
                 </div>
               </Fade>
-
-              {/* Schema FAQ (hidden, SEO) */}
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "FAQPage",
-                    mainEntity: faqs.map((f) => ({
-                      "@type": "Question",
-                      name: f.q,
-                      acceptedAnswer: { "@type": "Answer", text: f.a },
-                    })),
-                  }),
-                }}
-              />
-
-              {/* ══ REVIEW SCHEMA ══ */}
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "ProfessionalService",
-                    name: "Koop India",
-                    aggregateRating: {
-                      "@type": "AggregateRating",
-                      ratingValue: "4.9",
-                      reviewCount: "500",
-                    },
-                  }),
-                }}
-              />
-
-              {/* ══ BREADCRUMB SCHEMA ══ */}
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "BreadcrumbList",
-                    itemListElement: [
-                      {
-                        "@type": "ListItem",
-                        position: 1,
-                        name: "Home",
-                        item: "https://www.koopindia.com",
-                      },
-                      {
-                        "@type": "ListItem",
-                        position: 2,
-                        name: "FSSAI Registration Consultant Delhi",
-                        item: "https://www.koopindia.com/documentation-compliance/fssai-license",
-                      },
-                    ],
-                  }),
-                }}
-              />
             </div>
           </div>
         </section>
@@ -1137,6 +1076,39 @@ const FSSAILicensePage = () => {
           </Fade>
         </section>
 
+        {/* ══ PAN-INDIA FSSAI CITY LINKS ══ */}
+        <section className="py-12 px-6 bg-slate-950 border-t border-slate-800">
+          <div className="max-w-5xl mx-auto text-center">
+            <h3 className="text-white text-lg font-bold mb-2">
+              FSSAI Food License Registration Across Major Indian Cities
+            </h3>
+            <p className="text-slate-400 text-xs mb-5">
+              State FSDA &amp; Central FoSCoS food licensing support across Delhi NCR and pan-India hubs.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2.5 text-xs font-semibold">
+              {[
+                { name: "Noida", slug: "noida" },
+                { name: "Gurugram", slug: "gurugram" },
+                { name: "Ghaziabad", slug: "ghaziabad" },
+                { name: "Faridabad", slug: "faridabad" },
+                { name: "Bengaluru", slug: "bengaluru" },
+                { name: "Mumbai", slug: "mumbai" },
+                { name: "Pune", slug: "pune" },
+                { name: "Hyderabad", slug: "hyderabad" },
+                { name: "Bhubaneswar", slug: "bhubaneswar" },
+              ].map((c) => (
+                <Link
+                  key={c.slug}
+                  href={`/fssai-registration/${c.slug}`}
+                  className="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-orange-500 text-slate-200 hover:text-white border border-white/10 transition-colors"
+                >
+                  FSSAI Registration in {c.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* ══ RELATED BUSINESS SERVICES ══ */}
         <section className="py-12 px-6 bg-slate-900 border-t border-slate-800">
           <div className="max-w-5xl mx-auto text-center">
@@ -1173,57 +1145,6 @@ const FSSAILicensePage = () => {
             </div>
           </div>
         </section>
-
-        {/* ══ LOCAL BUSINESS SCHEMA ══ */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              name: "Koop India - FSSAI Registration Consultant Delhi",
-              description:
-                "FSSAI Registration Consultant in Delhi offering Basic, State & Central Food License registration services.",
-              url: "https://www.koopindia.com/documentation-compliance/fssai-license",
-              areaServed: [
-                "Delhi",
-                "New Delhi",
-                "Noida",
-                "Gurugram",
-                "Faridabad",
-                "Ghaziabad",
-              ],
-              serviceType: "FSSAI License Registration",
-              hasOfferCatalog: {
-                "@type": "OfferCatalog",
-                name: "FSSAI License Services",
-                itemListElement: [
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "FSSAI Basic Registration Delhi",
-                    },
-                  },
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "FSSAI State License Delhi",
-                    },
-                  },
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "FSSAI Central License Delhi",
-                    },
-                  },
-                ],
-              },
-            }),
-          }}
-        />
 
         {/* ══ ENQUIRY MODAL ══ */}
         <EnquiryModal isOpen={isOpen} onClose={onCloseModal} />

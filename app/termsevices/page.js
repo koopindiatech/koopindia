@@ -1,5 +1,13 @@
 import React from "react";
 
+export const metadata = {
+  title: "Terms of Service | Koop India",
+  robots: { index: false, follow: true },
+  alternates: {
+    canonical: "https://www.koopindia.com/terms-and-conditions",
+  },
+};
+
 const sections = [
   {
     title: "Introduction",

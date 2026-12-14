@@ -3,6 +3,9 @@ import React from "react";
 export const metadata = {
   title: "Terms & Conditions | Koop India",
   description: "Read Koop India's Terms & Conditions regarding professional services, proforma invoice validity, payment terms, refund policies, and jurisdiction.",
+  alternates: {
+    canonical: "https://www.koopindia.com/terms-and-conditions",
+  },
 };
 
 const termsData = [

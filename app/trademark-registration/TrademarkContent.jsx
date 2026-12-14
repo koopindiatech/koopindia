@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useModal } from "@/context/ModalContext";
+import { TRADEMARK_CITIES_LIST } from "@/lib/trademarkRegistrationCities";
 import {
   CheckCircle,
   ArrowRight,
@@ -860,8 +861,32 @@ export default function TrademarkContent() {
             ))}
           </div>
           <p className="text-slate-500 text-xs mt-6">
-            + All areas of Delhi, Uttar Pradesh, Haryana, Punjab & pan-India online
+            + All areas of Delhi, Uttar Pradesh, Haryana, Punjab &amp; pan-India online
           </p>
+        </div>
+      </section>
+
+      {/* Pan-India Trademark City Links */}
+      <section className="py-12 px-5 bg-slate-950 border-t border-slate-800">
+        <div className="max-w-5xl mx-auto text-center">
+          <h3 className="text-white text-lg font-bold mb-2">
+            Trademark Registration Across Major Indian Cities
+          </h3>
+          <p className="text-slate-400 text-xs mb-5">
+            Dedicated city guides covering IP India Registry jurisdiction (Delhi, Mumbai, Chennai &amp; Kolkata) across India&apos;s top startup and industrial hubs.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2.5 text-xs font-semibold">
+            {TRADEMARK_CITIES_LIST.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/trademark-registration/${c.slug}`}
+                prefetch={false}
+                className="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-orange-500 text-slate-200 hover:text-white border border-white/10 transition-colors"
+              >
+                Trademark Registration in {c.name}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

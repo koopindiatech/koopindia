@@ -39,10 +39,14 @@ export async function generateMetadata({ params }) {
     }
 
     const images = [seller.logoUrl, seller.homeBannerUrl, seller.aboutImageUrl].filter(isHttpUrl);
+    const canonicalUrl = `https://www.koopindia.com/${slug}`;
 
     return {
       title,
       description: desc,
+      alternates: {
+        canonical: canonicalUrl,
+      },
       openGraph: {
         title,
         description: desc,

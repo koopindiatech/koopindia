@@ -571,12 +571,12 @@ export default function CompanyRegistrationCityClient({ city }) {
                   {city.stampDuty.startupPolicy}
                 </p>
                 <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-bold">
-                  <Link href="/gst-registration" className="text-orange-600 hover:underline">
-                    GST Registration →
+                  <Link href={`/gst-registration/${city.slug}`} prefetch={false} className="text-orange-600 hover:underline">
+                    GST in {city.name} →
                   </Link>
                   <span className="text-slate-300">|</span>
-                  <Link href="/trademark-registration" className="text-orange-600 hover:underline">
-                    Trademark →
+                  <Link href={`/trademark-registration/${city.slug}`} prefetch={false} className="text-orange-600 hover:underline">
+                    Trademark in {city.name} →
                   </Link>
                   <span className="text-slate-300">|</span>
                   <Link href="/startup-india-registration" className="text-orange-600 hover:underline">
@@ -1284,7 +1284,11 @@ export default function CompanyRegistrationCityClient({ city }) {
               Company Registration Services in Other Major Cities
             </h3>
             <p className="text-xs text-slate-500">
-              Koop India provides online MCA company incorporation services across India’s primary startup and corporate hubs.
+              Koop India provides online MCA company incorporation services across India&apos;s primary startup and corporate hubs, or explore our{" "}
+              <Link href="/documentation-compliance/company-registration-services" className="text-orange-600 font-bold hover:underline">
+                Delhi / National Company Registration Hub →
+              </Link>
+              .
             </p>
           </div>
 

@@ -559,12 +559,12 @@ export default function FssaiRegistrationCityClient({ city }) {
                 {city.localCompliance.waterTestRule}
               </p>
               <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-bold border-t border-orange-200/70">
-                <Link href="/gst-registration" className="text-orange-600 hover:underline">
-                  GST Registration →
+                <Link href={`/gst-registration/${city.slug}`} prefetch={false} className="text-orange-600 hover:underline">
+                  GST in {city.name} →
                 </Link>
                 <span className="text-slate-300">|</span>
-                <Link href="/trademark-registration" className="text-orange-600 hover:underline">
-                  Brand Trademark →
+                <Link href={`/trademark-registration/${city.slug}`} prefetch={false} className="text-orange-600 hover:underline">
+                  Trademark in {city.name} →
                 </Link>
                 <span className="text-slate-300">|</span>
                 <Link href={`/company-registration/${city.slug}`} prefetch={false} className="text-orange-600 hover:underline">

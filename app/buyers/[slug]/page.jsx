@@ -32,6 +32,8 @@ export async function generateMetadata({ params }) {
   
   const data = await getBuyerBySlug(slug);
   if (data) {
+    const statusNorm = String(data.status || "").trim().toLowerCase();
+    const isHidden = statusNorm === "paused" || statusNorm === "draft";
     const rawName = data.buyerName || data.companyName || "Buyer";
     const maskedName = maskBuyerName(rawName);
     const locationText = [data.city, data.state].filter(Boolean).join(", ") || "India";
@@ -39,6 +41,7 @@ export async function generateMetadata({ params }) {
     return {
       title: `${maskedName} — ${data.businessType || "Buyer"} in ${locationText} | Koop India Buyer`,
       description: description,
+      robots: isHidden ? { index: false, follow: false } : { index: true, follow: true },
       alternates: {
         canonical: `https://www.koopindia.com/buyers/${slug}`,
       },
@@ -53,8 +56,11 @@ export async function generateMetadata({ params }) {
       },
     };
   }
-  
-  return { title: 'Buyer Profile | Koop India' };
+
+  return {
+    title: "Buyer Profile | Koop India",
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function BuyerPage({ params }) {

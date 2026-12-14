@@ -1,6 +1,8 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useModal } from "@/context/ModalContext";
+import { GST_CITIES_LIST } from "@/lib/gstRegistrationCities";
 // Head/SEO handled in page.jsx server component
 import {
   CheckCircle,
@@ -430,7 +432,7 @@ const GSTContent = () => {
               <span className="text-[#F97316]">| Compliance Expert</span>
             </h2>
             <p className="text-gray-300 text-lg max-w-3xl mb-6 leading-relaxed">
-              Delhi's most trusted <strong className="text-white">GST registration consultant</strong> — 100% online GST registration in Delhi, Noida, Gurugram &amp; all of India. Expert CA-supervised filing, error-free documentation &amp; complete post-registration compliance. Get your GSTIN in 7–10 working days.
+              Delhi&apos;s most trusted <strong className="text-white">GST registration consultant</strong> — 100% online GST registration in Delhi, Noida, Gurugram &amp; all of India. Expert CA-supervised filing, error-free documentation &amp; complete post-registration compliance. Get your GSTIN in 7–10 working days.
             </p>
 
             <div className="flex flex-wrap gap-4 mb-8">
@@ -487,7 +489,7 @@ const GSTContent = () => {
                   <span className="block text-lg font-semibold text-gray-500 mt-2">Your complete guide to GST Number, GSTIN & online registration in India</span>
                 </h2>
                 <p className="text-gray-600 leading-relaxed mb-5">
-                  <strong>GST (Goods and Services Tax)</strong> is India's
+                  <strong>GST (Goods and Services Tax)</strong> is India&apos;s
                   unified indirect tax that replaced multiple central and state
                   taxes like VAT, Service Tax, and Central Excise. GST
                   Registration is the process by which a business gets
@@ -1186,7 +1188,7 @@ const GSTContent = () => {
                   Getting your GSTIN is just the beginning. Staying compliant
                   requires timely return filing, proper record-keeping, and
                   responding to notices. Koop India provides comprehensive
-                  post-registration support so you're always compliant.
+                  post-registration support so you&apos;re always compliant.
                 </p>
                 <div className="space-y-3">
                   {[
@@ -1417,22 +1419,19 @@ const GSTContent = () => {
                 Koop India is a leading GST registration consultant in Delhi, Noida &amp; Gurugram — serving businesses, startups, freelancers &amp; e-commerce sellers across Delhi NCR and all of India. 100% online, CA-supervised, no office visits needed.
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {[
-                  { label: "Delhi", hot: true },
-                  { label: "Noida", hot: true },
-                  { label: "Gurugram", hot: true },
-                  { label: "Ghaziabad", hot: false },
-                  { label: "Faridabad", hot: false },
-                  { label: "Greater Noida", hot: false },
-                  { label: "Mumbai", hot: false },
-                  { label: "Bengaluru", hot: false },
-                  { label: "Hyderabad", hot: false },
-                  { label: "All India", hot: false },
-                ].map(({ label, hot }) => (
-                  <span key={label} className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${hot ? "bg-[#F97316] text-white border-[#F97316]" : "bg-white text-slate-600 border-slate-200 hover:border-orange-300 hover:text-orange-500"}`}>
-                    {hot && <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse inline-block" />}
-                    {label}
-                  </span>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border bg-[#F97316] text-white border-[#F97316]">
+                  <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse inline-block" />
+                  Delhi NCR Hub
+                </span>
+                {GST_CITIES_LIST.map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`/gst-registration/${c.slug}`}
+                    prefetch={false}
+                    className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all bg-white text-slate-700 border-slate-200 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-600"
+                  >
+                    GST Registration in {c.name}
+                  </Link>
                 ))}
               </div>
             </div>
@@ -1442,7 +1441,7 @@ const GSTContent = () => {
                 GST Registration Consultant in <span className="text-[#F97316]">Delhi</span> — Why Businesses Choose Koop India
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed mb-4">
-                Delhi is India's commercial capital with lakhs of businesses, freelancers, and startups registering under GST every year. Whether you are in Connaught Place, Karol Bagh, Lajpat Nagar, Dwarka, Rohini, Saket, or any part of Delhi — Koop India makes GST registration fast, online, and completely hassle-free.
+                Delhi is India&apos;s commercial capital with lakhs of businesses, freelancers, and startups registering under GST every year. Whether you are in Connaught Place, Karol Bagh, Lajpat Nagar, Dwarka, Rohini, Saket, or any part of Delhi — Koop India makes GST registration fast, online, and completely hassle-free.
               </p>
               <p className="text-sm text-gray-600 leading-relaxed mb-4">
                 As a specialist <strong className="text-[#141D32]">GST registration consultant in Delhi</strong>, we handle everything — document collection, GST REG-01 filing, Aadhaar OTP, query resolution, and GSTIN delivery. Our CA-supervised team ensures 98%+ first-time approval.
@@ -1470,32 +1469,38 @@ const GSTContent = () => {
                   GST Registration Consultant in <span className="text-[#F97316]">Noida</span>
                 </h3>
                 <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                  Noida's thriving startup and IT ecosystem — from Sector 18, 62, Techzone to Expressway — needs fast, reliable GST registration. Koop India is the trusted GST registration consultant in Noida for proprietorships, startups, e-commerce sellers, and Private Limited companies. 100% online, GSTIN in 7 days.
+                  Noida&apos;s thriving startup and IT ecosystem — from Sector 18, 62, Techzone to Expressway — needs fast, reliable GST registration. Koop India is the trusted GST registration consultant in Noida for proprietorships, startups, e-commerce sellers, and Private Limited companies. 100% online, GSTIN in 5–7 days.
                 </p>
-                <ul className="space-y-1.5">
-                  {["GST Registration Noida", "E-commerce GST Noida", "Startup GST Registration Noida", "GST + Company Registration Noida"].map((item, i) => (
+                <ul className="space-y-1.5 mb-3">
+                  {["GST Registration Noida", "E-commerce GST Noida", "Startup GST Registration Noida", "Greater Noida & UP Code 09 Filing"].map((item, i) => (
                     <li key={i} className="flex items-center gap-2 text-xs text-gray-600">
                       <CheckCircle className="w-3.5 h-3.5 text-[#F97316] flex-shrink-0" />
                       {item}
                     </li>
                   ))}
                 </ul>
+                <Link href="/gst-registration/noida" prefetch={false} className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
+                  Dedicated Noida GST Registration Guide <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
               <div className="bg-white border border-slate-200 rounded-2xl p-6">
                 <h3 className="text-base font-bold text-[#141D32] mb-2">
                   GST Registration Consultant in <span className="text-[#F97316]">Gurugram</span>
                 </h3>
                 <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                  Gurugram (Gurgaon) — India's corporate hub with businesses in Cyber City, DLF, Golf Course Road, Udyog Vihar, and Sohna Road. Koop India is a leading GST registration consultant in Gurugram, providing fast and affordable GST registrations for companies, freelancers, and MSMEs. 100% online process.
+                  Gurugram (Gurgaon) — India&apos;s corporate hub with businesses in Cyber City, DLF, Golf Course Road, Udyog Vihar, and IMT Manesar. Koop India is a leading GST registration consultant in Gurugram providing fast Haryana Code 06 GST registrations for companies, SaaS firms, and MSMEs 100% online.
                 </p>
-                <ul className="space-y-1.5">
-                  {["GST Registration Gurugram", "MSME GST Gurugram", "Freelancer GST Registration Gurgaon", "GST Filing Support Gurugram"].map((item, i) => (
+                <ul className="space-y-1.5 mb-3">
+                  {["GST Registration Gurugram", "MSME GST Gurgaon", "SaaS & LUT GST Gurugram", "IMT Manesar Industrial GST"].map((item, i) => (
                     <li key={i} className="flex items-center gap-2 text-xs text-gray-600">
                       <CheckCircle className="w-3.5 h-3.5 text-[#F97316] flex-shrink-0" />
                       {item}
                     </li>
                   ))}
                 </ul>
+                <Link href="/gst-registration/gurugram" prefetch={false} className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
+                  Dedicated Gurugram GST Registration Guide <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
           </div>

@@ -350,7 +350,7 @@ export const metadata = {
   description:
     "Expert Trademark Registration Consultant in Delhi. Online TM-A filing in 24 hrs. Free brand search, MSME 50% rebate, objection handling & ® certificate. Call now!",
   keywords:
-    "trademark registration consultant in delhi, trademark registration in delhi, online trademark registration delhi, trademark filing delhi, trademark consultant near me delhi, brand registration delhi, logo trademark registration delhi ncr, trademark search delhi, trademark objection reply delhi, tm-a filing delhi, trademark certificate consultant delhi, trademark registration for startups delhi, msme trademark registration delhi, trademark classes india, trademark registration noida, trademark consultant gurugram, trademark registration faridabad, trademark registration ghaziabad, how to register trademark in delhi, trademark registration near me, ip india trademark filing delhi, trade marks registry delhi, trademark registration 2025 india",
+    "trademark registration consultant in delhi, trademark registration in delhi, online trademark registration delhi, trademark filing delhi, trademark consultant near me delhi, brand registration delhi, logo trademark registration delhi ncr, trademark search delhi, trademark objection reply delhi, tm-a filing delhi, trademark certificate consultant delhi, trademark registration for startups delhi, msme trademark registration delhi, trademark classes india, trademark registration online india, how to register trademark in delhi, trademark registration near me, ip india trademark filing delhi, trade marks registry delhi",
   alternates: {
     canonical: "https://www.koopindia.com/trademark-registration",
   },

@@ -1,6 +1,15 @@
 import React from "react";
 import Link from "next/link";
 
+export const metadata = {
+  title: "Business Solutions & Growth Advisory | Koop India",
+  description:
+    "Explore Koop India's strategic consulting, branding, digital growth, and business automation solutions for Indian startups and MSMEs.",
+  alternates: {
+    canonical: "https://www.koopindia.com/solutions",
+  },
+};
+
 export default function SolutionsPage() {
   return (
     <main className="bg-[#141d32] text-white">

@@ -25,8 +25,8 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const title = `FSSAI Registration in ${city.name} – Online Food License | Koop India`;
-  const description = `Apply for Basic, State or Central FSSAI Registration & Food License in ${city.name}, ${city.state}. 100% online FoSCoS filing in ${city.timeline} by Koop India experts.`;
+  const title = `FSSAI Registration in ${city.name} – Food License Consultant | Koop India`;
+  const description = `Trusted FSSAI food license consultant in ${city.name}, ${city.state}. Apply 100% online via FoSCoS for Basic, State & Central FSSAI registration in ${city.timeline} with Koop India.`;
   const canonicalUrl = `https://www.koopindia.com/fssai-registration/${city.slug}`;
 
   return {
@@ -112,8 +112,10 @@ export default async function FssaiRegistrationCityPage({ params }) {
       priceRange: "₹₹",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Delhi",
-        addressRegion: "Delhi",
+        streetAddress: city.slug === "noida" ? "C-3, Third Floor, Sector 6" : "D-455, Pul Prahladpur",
+        addressLocality: city.slug === "noida" ? "Noida" : "New Delhi",
+        addressRegion: city.slug === "noida" ? "Uttar Pradesh" : "Delhi",
+        postalCode: city.slug === "noida" ? "201301" : "110044",
         addressCountry: "IN",
       },
       areaServed: {

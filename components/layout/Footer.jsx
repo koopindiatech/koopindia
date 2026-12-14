@@ -8,11 +8,12 @@ import { db } from "@/lib/firebase";
 import { addEnquiry } from "@/lib/enquiryService";
 import { CITIES_LIST } from "@/lib/companyRegistrationCities";
 import { FSSAI_CITIES_LIST } from "@/lib/fssaiRegistrationCities";
+import { GST_CITIES_LIST } from "@/lib/gstRegistrationCities";
+import { TRADEMARK_CITIES_LIST } from "@/lib/trademarkRegistrationCities";
 
 const Footer = ({ onOpenModal }) => {
   const servicesRef = useRef(null);
   const scrollRef = useRef(0);
-  const [showCities, setShowCities] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState("idle"); // idle | loading | success | error
   const [newsletterMsg, setNewsletterMsg] = useState("");
@@ -426,53 +427,104 @@ const Footer = ({ onOpenModal }) => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 border-t border-white/10 py-3">
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowCities((prev) => !prev)}
-            aria-expanded={showCities}
-            className="text-xs text-[#94A3B8] hover:text-[#F97316] transition-colors cursor-pointer py-1"
-          >
-            Service Cities Across India (Company Registration &amp; FSSAI)
-          </button>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 border-t border-white/10 py-6">
+        <p className="text-center text-xs font-semibold text-white/80 mb-4">
+          Service Cities Across India (Company, FSSAI, GST &amp; Trademark)
+        </p>
 
-        {showCities && (
-          <div className="pt-4 pb-3 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[#94A3B8]">
-            <div>
-              <p className="font-semibold text-[#F97316] mb-2">Company Registration Cities</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                {CITIES_LIST.map((c) => (
-                  <Link
-                    key={`cr-${c.slug}`}
-                    href={`/company-registration/${c.slug}`}
-                    prefetch={false}
-                    className="hover:text-white transition-colors"
-                  >
-                    Company Registration in {c.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="font-semibold text-[#F97316] mb-2">FSSAI Food License Cities</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                {FSSAI_CITIES_LIST.map((c) => (
-                  <Link
-                    key={`fssai-${c.slug}`}
-                    href={`/fssai-registration/${c.slug}`}
-                    prefetch={false}
-                    className="hover:text-white transition-colors"
-                  >
-                    FSSAI Registration in {c.name}
-                  </Link>
-                ))}
-              </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-[11px] text-[#94A3B8]">
+          <div>
+            <p className="font-semibold text-[#F97316] mb-1.5">Company Registration Cities</p>
+            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+              <Link
+                href="/documentation-compliance/company-registration-services"
+                prefetch={false}
+                className="hover:text-white transition-colors"
+              >
+                Company Registration in Delhi
+              </Link>
+              {CITIES_LIST.map((c) => (
+                <Link
+                  key={`cr-${c.slug}`}
+                  href={`/company-registration/${c.slug}`}
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  Company Registration in {c.name}
+                </Link>
+              ))}
             </div>
           </div>
-        )}
+
+          <div>
+            <p className="font-semibold text-[#F97316] mb-1.5">FSSAI Food License Cities</p>
+            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+              <Link
+                href="/documentation-compliance/fssai-license"
+                prefetch={false}
+                className="hover:text-white transition-colors"
+              >
+                FSSAI Registration in Delhi
+              </Link>
+              {FSSAI_CITIES_LIST.map((c) => (
+                <Link
+                  key={`fssai-${c.slug}`}
+                  href={`/fssai-registration/${c.slug}`}
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  FSSAI Registration in {c.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="font-semibold text-[#F97316] mb-1.5">GST Registration Cities</p>
+            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+              <Link
+                href="/gst-registration"
+                prefetch={false}
+                className="hover:text-white transition-colors"
+              >
+                GST Registration in Delhi
+              </Link>
+              {GST_CITIES_LIST.map((c) => (
+                <Link
+                  key={`gst-${c.slug}`}
+                  href={`/gst-registration/${c.slug}`}
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  GST Registration in {c.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="font-semibold text-[#F97316] mb-1.5">Trademark Registration Cities</p>
+            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+              <Link
+                href="/trademark-registration"
+                prefetch={false}
+                className="hover:text-white transition-colors"
+              >
+                Trademark Registration in Delhi
+              </Link>
+              {TRADEMARK_CITIES_LIST.map((c) => (
+                <Link
+                  key={`tm-${c.slug}`}
+                  href={`/trademark-registration/${c.slug}`}
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  Trademark Registration in {c.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
             <div className="text-[#94A3B8] text-center py-4 px-4 border-t border-white/10">

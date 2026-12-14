@@ -37,7 +37,6 @@ export const metadata = {
   publisher: "Koop India",
   icons: { icon: "/favican.png" },
   alternates: {
-    canonical: "https://www.koopindia.com",
     types: {
       "application/rss+xml": [
         {
@@ -179,14 +178,17 @@ export default function RootLayout({ children }) {
               ],
               address: {
                 "@type": "PostalAddress",
-                addressLocality: "Delhi",
+                streetAddress: "D-455, Pul Prahladpur",
+                addressLocality: "New Delhi",
                 addressRegion: "Delhi",
+                postalCode: "110044",
                 addressCountry: "IN",
               },
               sameAs: [
-                "https://www.facebook.com/koopindia",
-                "https://www.linkedin.com/company/koopindia",
-                "https://www.instagram.com/koopindia",
+                "https://www.facebook.com/KoopIndiaa",
+                "https://www.linkedin.com/company/koop-india/",
+                "https://www.instagram.com/koop_india/?hl=en",
+                "https://www.youtube.com/@KoopIndia",
               ],
             }),
           }}

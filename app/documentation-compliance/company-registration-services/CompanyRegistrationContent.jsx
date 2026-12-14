@@ -59,42 +59,30 @@ export default function CompanyRegistration() {
   const schemaData = {
     "@context": "https://schema.org",
     "@type": "LegalService",
-    "name": "Koop India - Company Registration Consultant in Delhi, Noida & Gurugram",
-    "description": "Expert company registration consultant in Delhi — Private Limited Company, OPC, LLP & GST registration online. Koop India's CA/CS team delivers 100% online company registration in Delhi with zero hidden charges and 7-day turnaround. Also serving Noida & Gurugram.",
+    "name": "Koop India - Company Registration Consultant in Delhi",
+    "description": "Trusted company registration consultant in Delhi & India — Private Limited Company, OPC, LLP & GST registration online. Koop India's CA/CS team delivers 100% online MCA registration with transparent charges and 7-day turnaround.",
     "url": "https://www.koopindia.com/documentation-compliance/company-registration-services",
     "telephone": "+91-9599826131",
     "priceRange": "₹₹",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "D-455, Pul Prahladpur",
+      "addressLocality": "New Delhi",
+      "addressRegion": "Delhi",
+      "postalCode": "110044",
+      "addressCountry": "IN"
+    },
     "areaServed": [
       { "@type": "City", "name": "Delhi" },
-      { "@type": "City", "name": "Noida" },
-      { "@type": "City", "name": "Gurugram" },
-      { "@type": "City", "name": "Ghaziabad" },
-      { "@type": "City", "name": "Faridabad" },
-      { "@type": "City", "name": "Greater Noida" },
-      { "@type": "City", "name": "Bengaluru" },
-      { "@type": "City", "name": "Mumbai" },
-      { "@type": "City", "name": "Pune" },
-      { "@type": "City", "name": "Hyderabad" },
-      { "@type": "City", "name": "Bhubaneswar" },
       { "@type": "Country", "name": "India" }
     ],
     "serviceType": [
-      "Company Registration Consultant in Delhi",
-      "Company Registration Consultant in Noida",
-      "Company Registration Consultant in Gurugram",
-      "Private Limited Company Registration Online",
-      "Company Registration with GST",
-      "Company Registration and Trademark Services",
-      "Company Registration for Startups in Delhi",
-      "ROC Compliance Services",
-      "Annual Compliance Services",
-      "Online Company Registration",
-      "Affordable Company Registration Services India",
-      "MCA Compliance Consultant",
-      "Business Compliance Services",
-      "Startup Compliance Consultant",
-      "LLP Registration in Delhi",
-      "OPC Registration Delhi"
+      "Private Limited Company Registration",
+      "One Person Company (OPC) Registration",
+      "Limited Liability Partnership (LLP) Registration",
+      "Startup India & MCA SPICe+ Registration",
+      "ROC Annual Compliance Services",
+      "Company Registration with GST"
     ],
     "provider": {
       "@type": "Organization",
@@ -103,7 +91,7 @@ export default function CompanyRegistration() {
     },
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
-      "name": "Company Registration Services in Delhi NCR",
+      "name": "Company Registration Services in Delhi",
       "itemListElement": [
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Private Limited Company Registration in Delhi" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "One Person Company (OPC) Registration" } },
@@ -124,7 +112,7 @@ export default function CompanyRegistration() {
         "name": "Who is the best company registration consultant in Delhi?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Koop India is widely regarded as the best company registration consultant in Delhi, Noida, and Gurugram. We offer 100% online Private Limited Company Registration, OPC, LLP, and GST registration with CA/CS support, transparent pricing, and 7-day turnaround. Serving Delhi NCR businesses since 2022 with 5,000+ registrations."
+          "text": "Koop India is a trusted company registration consultant in Delhi & India, offering 100% online Private Limited Company, OPC, LLP, and GST registration with CA/CS support, transparent pricing, and 7-day turnaround."
         }
       },
       {
@@ -172,7 +160,7 @@ export default function CompanyRegistration() {
         "name": "What happens if MCA rejects my company name?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Name rejections happen occasionally due to trademark similarities. We offer combined company registration and trademark services to ensure your buyer is protected and name approval goes smoothly."
+          "text": "Name rejections happen occasionally due to trademark similarities. We offer combined company registration and trademark services to ensure your brand is protected and name approval goes smoothly."
         }
       },
       {
@@ -201,10 +189,10 @@ export default function CompanyRegistration() {
       },
       {
         "@type": "Question",
-        "name": "Is Koop India a company registration consultant in Gurugram?",
+        "name": "Are DSC and DIN included in online company registration?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Koop India serves as a company registration consultant in Gurugram, Delhi, Noida, Ghaziabad, Faridabad and all major cities across India. Our services are 100% online, so businesses in Gurugram's Cyber City, DLF, and Golf Course Road can register their company from anywhere — no physical visit required."
+          "text": "Yes. Koop India includes Class 3 Digital Signature Certificates (DSC), Director Identification Number (DIN), name reservation, MOA & AOA drafting, PAN/TAN, and Certificate of Incorporation via MCA SPICe+."
         }
       },
       {
@@ -986,23 +974,23 @@ export default function CompanyRegistration() {
               Company Registration in Delhi —{" "}<span className="text-orange-500">Common Questions</span>
             </h2>
             <p className="text-slate-500 text-sm">
-              Answers to the most common questions from Delhi, Noida &amp; Gurugram founders before they register.
+              Answers to common questions from founders in Delhi and across India before registering a company.
             </p>
           </div>
 
           <div className="space-y-3">
             {[
-              { q: "Who is the best company registration consultant in Delhi?", a: "Koop India is one of the most trusted company registration consultants in Delhi, Noida, and Gurugram. We offer 100% online Private Limited Company Registration, OPC, LLP, and GST with CA/CS support, transparent pricing, and 7-day turnaround. Over 5,000 businesses registered across Delhi NCR." },
+              { q: "Who is the best company registration consultant in Delhi?", a: "Koop India is a trusted company registration consultant in Delhi & India, offering 100% online Private Limited Company Registration, OPC, LLP, and GST with CA/CS support, transparent pricing, and 7-day turnaround." },
               { q: "How much does company registration cost in Delhi?", a: "Company registration cost in Delhi depends on the entity type (Pvt Ltd, OPC, LLP), authorised share capital, and applicable state stamp duty. Koop India offers all-inclusive, transparent packages. Contact us for a custom quote — no hidden charges, no surprises." },
               { q: "Can I register a company online from Delhi without visiting any office?", a: "Yes. Company registration in Delhi is 100% online through the MCA portal. Koop India handles everything digitally — name approval, DSC, DIN, SPICe+ filing, MOA/AOA drafting. No office visits required. Your Certificate of Incorporation is delivered digitally within 7–10 working days." },
               { q: "Which structure is best for a startup in Delhi looking to raise funding?", a: "A Private Limited Company is the only structure that allows equity investment from VCs, angel investors, and institutional funds. If raising money is part of your plan, Private Limited Company Registration Online is the right choice. It also qualifies for DPIIT Startup India recognition." },
               { q: "Can I register a company using my home address in Delhi or Noida?", a: "Absolutely. Your home address in Delhi, Noida, Gurugram or anywhere in India is perfectly valid as a registered office address. You'll need to provide an electricity bill or bank statement for the property. We guide you through this process seamlessly." },
               { q: "Do I need to be physically present anywhere during company registration in Delhi?", a: "No. The entire process is 100% online. As an online company registration consultant in Delhi, we handle everything digitally. You'll need to e-sign some documents using your Aadhaar-linked OTP or DSC." },
-              { q: "What is the minimum capital I need to register a company in India?", a: "There is no statutory minimum paid-up capital for Private Limited, OPC, or LLP under current Indian law. We offer affordable company registration services in Delhi, Noida, and across India regardless of your capital size." },
+              { q: "What is the minimum capital I need to register a company in India?", a: "There is no statutory minimum paid-up capital for Private Limited, OPC, or LLP under current Indian law. We offer affordable company registration services across India regardless of your capital size." },
               { q: "Can I get GST registration along with company registration in Delhi?", a: "Yes. Koop India offers combined company registration with GST service in Delhi and across India. Once your Certificate of Incorporation is issued, we immediately file for GST registration so your business is fully ready to operate." },
-              { q: "Is Koop India a company registration consultant in Gurugram?", a: "Yes. Koop India serves as a trusted company registration consultant in Gurugram, Delhi, Noida, Ghaziabad, Faridabad and all major cities. Businesses in Gurugram's Cyber City and DLF areas can register their company 100% online — no physical visit required." },
+              { q: "Are DSC and DIN included in online company registration?", a: "Yes. Koop India includes Class 3 Digital Signature Certificates (DSC), Director Identification Number (DIN), name reservation, MOA & AOA drafting, PAN/TAN, and Certificate of Incorporation via MCA SPICe+." },
               { q: "What ongoing compliance is required after company registration in Delhi?", a: "For a Private Limited Company registered in Delhi: annual ROC filings (AOC-4, MGT-7), statutory audit, ITR, and GST returns. As your dedicated corporate compliance consultant, Koop India offers annual compliance packages covering all of these under a single fixed fee." },
-              { q: "What happens if MCA rejects my company name?", a: "Name rejections happen occasionally due to trademark similarities. We offer combined company registration and trademark services to ensure your buyer is protected and name approval goes smoothly." },
+              { q: "What happens if MCA rejects my company name?", a: "Name rejections happen occasionally due to trademark similarities. We offer combined company registration and trademark services to ensure your brand is protected and name approval goes smoothly." },
               { q: "How soon can I open a bank account after company registration in Delhi?", a: "Immediately. Most banks in Delhi and NCR process current account applications for new companies within 2–5 working days once you submit the Certificate of Incorporation." },
             ].map((item, i) => (
               <FaqItem key={i} q={item.q} a={item.a} />
@@ -1011,54 +999,28 @@ export default function CompanyRegistration() {
         </div>
       </section>
 
-            <section className="py-12 px-6 bg-slate-50 border-t border-slate-200">
+      <section className="py-12 px-6 bg-slate-50 border-t border-slate-200">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-8">
-            <h3 className="text-lg font-bold text-[#0F172A]">Our Specialised Services &amp; Consulting Locations</h3>
-            <p className="text-sm text-slate-500 mt-2">Trusted company registration consultants in Delhi, Noida, Gurugram &amp; across India.</p>
+            <h3 className="text-lg font-bold text-[#0F172A]">Related Business Compliance &amp; Registration Services</h3>
+            <p className="text-sm text-slate-500 mt-2">Complete post-incorporation licensing, tax, and brand protection under one roof.</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
             {[
-              "Company Registration Consultant in Delhi",
-              "Best Company Registration Consultant in Delhi",
-              "Company Registration Consultant in Noida",
-              "Best Company Registration Consultant in Noida",
-              "Company Registration Consultant in Gurugram",
-              "Company Registration Consultant in Delhi NCR",
-              "Company Registration Online Delhi",
-              "Private Limited Company Registration in Delhi",
-              "Private Limited Company Registration Online",
-              "Register Private Limited Company in India",
-              "Company Registration with GST",
-              "Company Registration and Trademark Services",
-              "Company Registration for Startups in Delhi",
-              "Online Company Registration Consultant",
-              "Affordable Company Registration Services India",
-              "Company Registration Consultant Near Me",
-              "Company Registration Consultant in Ghaziabad",
-              "Company Registration Consultant in Faridabad",
-              "Company Registration Consultant in Greater Noida",
-              "Company Registration Consultant in Bengaluru",
-              "Company Registration Consultant in Mumbai",
-              "Company Registration Consultant in Pune",
-              "Company Registration Consultant in Hyderabad",
-              "Company Registration Consultant in Bhubaneswar",
-              "Company Compliance Consultant",
-              "Business Compliance Services",
-              "Online Company Registration",
-              "ROC Compliance Services",
-              "Annual Compliance Services",
-              "Corporate Compliance Consultant",
-              "Startup Compliance Consultant",
-              "Company Registration Services",
-              "MCA Compliance Consultant",
-              "LLP Registration in Delhi",
-              "OPC Registration Delhi",
-              "Startup India Registration Delhi"
-            ].map((kw, i) => (
-              <span key={i} className="text-[11px] text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-full hover:border-orange-300 hover:text-orange-600 transition-colors cursor-default">
-                {kw}
-              </span>
+              { label: "GST Registration", href: "/gst-registration" },
+              { label: "FSSAI Food License", href: "/documentation-compliance/fssai-license" },
+              { label: "Trademark Filing", href: "/trademark-registration" },
+              { label: "Startup India DPIIT", href: "/startup-india-registration" },
+              { label: "ISO Certification", href: "/iso-certification" },
+              { label: "Company Accounting", href: "/documentation-compliance/company-accounting" },
+            ].map((svc) => (
+              <Link
+                key={svc.href}
+                href={svc.href}
+                className="text-xs font-semibold text-center text-slate-700 bg-white border border-slate-200 px-3 py-2.5 rounded-xl hover:border-orange-300 hover:text-orange-600 transition-colors"
+              >
+                {svc.label}
+              </Link>
             ))}
           </div>
         </div>
@@ -1118,15 +1080,14 @@ export default function CompanyRegistration() {
               Pan-India Service
             </span>
             <h2 className="text-2xl md:text-3xl font-bold text-[#0F172A] mb-3">
-              Company Registration Consultant in{" "}
-              <span className="text-orange-500">Delhi, Noida &amp; Gurugram</span>
+              Online Company Registration{" "}
+              <span className="text-orange-500">Across India</span>
             </h2>
             <p className="text-slate-500 text-sm max-w-2xl mx-auto leading-relaxed mb-5">
-              Koop India is a leading company registration consultant in Delhi, Noida &amp; Gurugram — serving founders &amp; businesses across Delhi NCR and all major cities in India. 100% online, CA/CS supervised, no office visits needed.
+              Headquartered in Delhi NCR, Koop India helps founders across major Indian cities incorporate Private Limited Companies, OPCs, and LLPs 100% online with state-specific stamp duty &amp; ROC support.
             </p>
-                        <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               {[
-                { label: "Delhi", slug: "delhi", hot: true },
                 { label: "Noida", slug: "noida", hot: true },
                 { label: "Gurugram", slug: "gurugram", hot: true },
                 { label: "Faridabad", slug: "faridabad", hot: false },
@@ -1154,11 +1115,10 @@ export default function CompanyRegistration() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-10">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-3 mb-10">
             {[
-              { city: "Delhi", slug: "delhi", tag: "⭐ #1 Rated" },
-              { city: "Noida", slug: "noida", tag: "⭐ Top Rated" },
-              { city: "Gurugram", slug: "gurugram", tag: "⭐ Top Rated" },
+              { city: "Noida", slug: "noida", tag: "⭐ Corporate Hub" },
+              { city: "Gurugram", slug: "gurugram", tag: "⭐ NCR Hub" },
               { city: "Ghaziabad", slug: "ghaziabad", tag: "" },
               { city: "Faridabad", slug: "faridabad", tag: "" },
               { city: "Bengaluru", slug: "bengaluru", tag: "" },
@@ -1188,18 +1148,15 @@ export default function CompanyRegistration() {
             ))}
           </div>
 
-                    <div className="bg-orange-50 border border-orange-100 rounded-2xl p-6 md:p-8 mb-8">
+          <div className="bg-orange-50 border border-orange-100 rounded-2xl p-6 md:p-8 mb-8">
             <h3 className="text-xl font-bold text-[#0F172A] mb-3">
               Company Registration Consultant in <span className="text-orange-500">Delhi</span> — Why Businesses Trust Koop India
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed mb-4">
-              Delhi is India's commercial capital — home to thousands of startups, MSMEs, and established enterprises registered every year. Whether you are in Connaught Place, Saket, Dwarka, Rohini, Preet Vihar, Lajpat Nagar, or any other part of Delhi, Koop India makes company registration fast, simple, and completely online.
+              Delhi is India&apos;s commercial capital — home to thousands of startups, MSMEs, and established enterprises registered every year. Whether you are in Connaught Place, Saket, Dwarka, Rohini, Preet Vihar, Lajpat Nagar, or any other part of Delhi, Koop India makes company registration fast, simple, and completely online.
             </p>
             <p className="text-sm text-slate-600 leading-relaxed mb-4">
-              As a specialist <strong className="text-[#0F172A]">company registration consultant in Delhi</strong>, we help entrepreneurs register Private Limited Companies, One Person Companies (OPC), LLPs, and Partnership Firms under the Ministry of Corporate Affairs (MCA). Our CA/CS team handles name approval, DSC, DIN, SPICe+ form filing, MOA/AOA drafting, and GST registration — all in one seamless service.{" "}
-              <Link href="/company-registration/delhi" className="text-orange-600 font-bold hover:underline">
-                View Delhi Company Registration Guide →
-              </Link>
+              As a specialist <strong className="text-[#0F172A]">company registration consultant in Delhi</strong>, we help entrepreneurs register Private Limited Companies, One Person Companies (OPC), LLPs, and Partnership Firms under the Ministry of Corporate Affairs (MCA). Our CA/CS team handles name approval, DSC, DIN, SPICe+ form filing, MOA/AOA drafting, and GST registration — all in one seamless service.
             </p>
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
               {[
@@ -1221,16 +1178,16 @@ export default function CompanyRegistration() {
             </div>
           </div>
 
-                    <div className="grid md:grid-cols-2 gap-6 mb-8">
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white border border-slate-200 rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#0F172A] mb-2">
-                Company Registration Consultant in <span className="text-orange-500">Noida</span>
-              </h3>
+              <p className="text-base font-bold text-[#0F172A] mb-2">
+                Incorporating in <span className="text-orange-500">Noida &amp; Greater Noida?</span>
+              </p>
               <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Noida is home to India's fastest-growing startup ecosystem — from Sector 18 and 62 to Techzone and Expressway. Koop India is the most trusted company registration consultant in Noida, having helped 2,000+ Noida founders register their businesses. We offer Private Limited, OPC, and LLP registrations with GST bundled — all 100% online.
+                Serving Sector 18, Sector 62/63, Expressway, and Techzone founders with ROC Kanpur filings, UP stamp duty calculations, and UP Nivesh Mitra guidance.
               </p>
               <ul className="space-y-1.5 mb-4">
-                {["Private Limited Company in Noida", "OPC Registration Noida", "LLP Registration Noida", "GST + Company Registration Noida"].map((item, i) => (
+                {["UP Stamp Duty & ROC Kanpur Guide", "Zero Professional Tax in Noida", "Pvt Ltd, OPC & LLP Registration", "Dedicated Noida Sector 6 Team"].map((item, i) => (
                   <li key={i} className="flex items-center gap-2 text-xs text-slate-600">
                     <CheckCircle2 className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
                     {item}
@@ -1238,18 +1195,18 @@ export default function CompanyRegistration() {
                 ))}
               </ul>
               <Link href="/company-registration/noida" className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
-                View Noida Company Registration Fees &amp; Process <ArrowRight className="w-3.5 h-3.5" />
+                Dedicated Noida Company Registration Consultant Guide <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
             <div className="bg-white border border-slate-200 rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#0F172A] mb-2">
-                Company Registration Consultant in <span className="text-orange-500">Gurugram</span>
-              </h3>
+              <p className="text-base font-bold text-[#0F172A] mb-2">
+                Incorporating in <span className="text-orange-500">Gurugram (Gurgaon)?</span>
+              </p>
               <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Gurugram (Gurgaon) — India's corporate hub with companies from Fortune 500s to high-growth startups in Cyber City, DLF, Golf Course Road, and Udyog Vihar. Koop India is a leading company registration consultant in Gurugram, providing fast and affordable Private Limited, LLP, and OPC registration with complete compliance support.
+                Supporting Cyber City, DLF, Golf Course Road, and Udyog Vihar enterprises with Haryana stamp duty, ROC Delhi &amp; Haryana filings, and corporate compliance.
               </p>
               <ul className="space-y-1.5 mb-4">
-                {["Private Limited Company in Gurugram", "LLP Registration Gurugram", "GST + Company Registration Gurgaon", "Annual Compliance Gurugram"].map((item, i) => (
+                {["Haryana MCA Stamp Duty Details", "ROC Delhi & Haryana Jurisdiction", "Pvt Ltd, LLP & OPC Filing", "Complete Post-Incorporation Compliance"].map((item, i) => (
                   <li key={i} className="flex items-center gap-2 text-xs text-slate-600">
                     <CheckCircle2 className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
                     {item}
@@ -1257,7 +1214,7 @@ export default function CompanyRegistration() {
                 ))}
               </ul>
               <Link href="/company-registration/gurugram" className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
-                View Gurugram Company Registration Fees &amp; Process <ArrowRight className="w-3.5 h-3.5" />
+                Dedicated Gurugram Company Registration Guide <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -1271,11 +1228,11 @@ export default function CompanyRegistration() {
                 </h3>
                 <div className="space-y-3">
                   {[
-                    { title: "Best Company Registration Consultant in Delhi & Noida", desc: "Serving Delhi, Noida, Gurugram & all of Delhi NCR since 2022 with 5,000+ registrations completed." },
+                    { title: "Trusted Company Registration Consultant in Delhi", desc: "Serving Delhi & pan-India founders since 2021 with CA/CS supervision and 5,000+ completed filings." },
                     { title: "Private Limited Company Registration Online in Delhi", desc: "100% digital process — no office visits, no waiting. Certificate of Incorporation in 7 days." },
-                    { title: "Company Registration with GST in Delhi NCR", desc: "Get your company + GSTIN in a single bundled service. Fully compliant from Day 1." },
-                    { title: "Affordable Company Registration Services in Delhi", desc: "Transparent, all-inclusive packages. No hidden charges. Flexible options for startups." },
-                    { title: "ROC & Annual Compliance Services Delhi", desc: "End-to-end compliance — MGT-7, AOC-4, GST returns, TDS, audit & more." },
+                    { title: "Company Registration with GST in Delhi", desc: "Get your company + GSTIN in a single bundled service. Fully compliant from Day 1." },
+                    { title: "Transparent Company Registration Packages", desc: "Clear breakdown of government stamp duty and professional fees with no hidden surprises." },
+                    { title: "ROC & Annual Compliance Services", desc: "End-to-end compliance — MGT-7, AOC-4, GST returns, TDS, audit & more." },
                   ].map(({ title, desc }, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <CheckCircle2 className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
