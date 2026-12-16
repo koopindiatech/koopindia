@@ -297,16 +297,26 @@ export default async function SellerPage({ params }) {
           ? {
               hasOfferCatalog: {
                 "@type": "OfferCatalog",
-                name: `${sellerName} Product Catalogue`,
+                name: `${sellerName} B2B Supply & Product Catalogue`,
                 itemListElement: initialSeller.products
                   .filter((p) => p?.name)
                   .slice(0, 10)
                   .map((p) => ({
                     "@type": "Offer",
+                    url: pageUrl,
                     itemOffered: {
-                      "@type": "Product",
+                      "@type": "Service",
                       name: p.name,
-                      ...(isHttpUrl(p.imageUrl) ? { image: p.imageUrl } : {}),
+                      serviceType: "Wholesale & Bulk B2B Supply",
+                      ...(p.description
+                        ? {
+                            description: String(p.description)
+                              .replace(/<[^>]*>/g, " ")
+                              .replace(/\s+/g, " ")
+                              .trim()
+                              .slice(0, 200),
+                          }
+                        : {}),
                     },
                   })),
               },

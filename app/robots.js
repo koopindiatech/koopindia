@@ -10,7 +10,6 @@ export default function robots() {
           "/adminpanel/",
           "/seller-portal/",
           "/buyer-portal/",
-          "/seller-onboarding",
           "/*?fbclid=",
           "/*?gclid=",
           "/*?utm_",

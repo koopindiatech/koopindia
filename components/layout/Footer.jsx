@@ -435,7 +435,7 @@ const Footer = ({ onOpenModal }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-[11px] text-[#94A3B8]">
           <div>
             <p className="font-semibold text-[#F97316] mb-1.5">Company Registration Cities</p>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+            <div className="flex flex-col gap-y-1">
               <Link
                 href="/documentation-compliance/company-registration-services"
                 prefetch={false}
@@ -458,7 +458,7 @@ const Footer = ({ onOpenModal }) => {
 
           <div>
             <p className="font-semibold text-[#F97316] mb-1.5">FSSAI Food License Cities</p>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+            <div className="flex flex-col gap-y-1">
               <Link
                 href="/documentation-compliance/fssai-license"
                 prefetch={false}
@@ -481,7 +481,7 @@ const Footer = ({ onOpenModal }) => {
 
           <div>
             <p className="font-semibold text-[#F97316] mb-1.5">GST Registration Cities</p>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+            <div className="flex flex-col gap-y-1">
               <Link
                 href="/gst-registration"
                 prefetch={false}
@@ -504,7 +504,7 @@ const Footer = ({ onOpenModal }) => {
 
           <div>
             <p className="font-semibold text-[#F97316] mb-1.5">Trademark Registration Cities</p>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-1">
+            <div className="flex flex-col gap-y-1">
               <Link
                 href="/trademark-registration"
                 prefetch={false}
