@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { db } from "../../lib/firebase";
 import { collection, query, where, getDocs, getDoc, updateDoc, doc, increment, addDoc, serverTimestamp } from "firebase/firestore";
 import { getCurrentUser } from "../adminpanel/lib/auth";
-import { checkBuyerToSellerAccess, KOOP_SUPPORT_PHONE } from "../../lib/categoryAccess";
+import { checkBuyerToSellerAccess } from "../../lib/categoryAccess";
 import { isJunkOrScannerSlug } from "../../lib/ssrUtils";
 import { validateLeadSubmission, recordSuccessfulSubmission } from "../../lib/spamGuard";
 
@@ -239,9 +239,9 @@ export default function SellerClientPage({ initialSeller }) {
   const btn2 = seller.heroBtn2Text || "Distributors / Buyers Inquiry";
   const accessCheck = checkBuyerToSellerAccess({ currentUser, userListing, seller });
   const hasDirectContactAccess = accessCheck.hasAccess;
-  const koopPhone = KOOP_SUPPORT_PHONE;
-  const displayPhone = hasDirectContactAccess ? (seller.phone || koopPhone) : koopPhone;
+  const displayPhone = hasDirectContactAccess ? (seller.phone || "") : "";
   const displayEmail = hasDirectContactAccess ? (seller.email || "") : "";
+  const displayCity = (seller.city || "").trim();
   const navHomeLabel = seller.navHomeLabel || "Home";
   const navAboutLabel = seller.navAboutLabel || "About Us";
   const navProductsLabel = seller.navProductsLabel || "Products";
@@ -284,7 +284,7 @@ export default function SellerClientPage({ initialSeller }) {
     { label: "No. of Employees", value: seller.employees },
     { label: "GST Number", value: seller.gstNumber },
     ...licenseRows,
-    { label: "Address", value: [seller.address, seller.city, seller.state, seller.pincode].filter(Boolean).join(", ") },
+    { label: "City", value: displayCity },
   ].filter(r => r.value);
 
   /* ── Save contact form lead to Firestore ── */
@@ -421,7 +421,7 @@ export default function SellerClientPage({ initialSeller }) {
   };
 
   const Logo = () => seller.logoUrl
-    ? <img src={seller.logoUrl} alt={seller.name} className="h-10 w-auto max-w-[140px] object-contain" fetchPriority="high" />
+    ? <img src={seller.logoUrl} alt={seller.name} className="h-14 w-auto max-w-[190px] object-contain" fetchPriority="high" />
     : <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-sm" style={{ backgroundColor: pc }}>{ini(seller.name)}</div>;
 
   /* ── Product Card — shows only name + size/weight ── */
@@ -1046,12 +1046,12 @@ export default function SellerClientPage({ initialSeller }) {
                     )}
 
                     <div className="space-y-6">
-                      {[seller.address, seller.city, seller.state, seller.pincode].filter(Boolean).length > 0 && (
+                      {displayCity && (
                         <div className="flex items-start gap-4">
                           <div className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl flex-shrink-0">📍</div>
                           <div>
-                            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-0.5">Address</p>
-                            <p className="text-white font-semibold text-sm leading-relaxed">{[seller.address, seller.city, seller.state, seller.pincode].filter(Boolean).join(", ")}</p>
+                            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-0.5">City</p>
+                            <p className="text-white font-semibold text-sm leading-relaxed">{displayCity}</p>
                           </div>
                         </div>
                       )}
@@ -1059,9 +1059,7 @@ export default function SellerClientPage({ initialSeller }) {
                         <a href={`tel:${displayPhone}`} className="flex items-center gap-4 group cursor-pointer">
                           <div className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl flex-shrink-0 group-hover:bg-white/25 transition">📞</div>
                           <div>
-                            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-0.5">
-                              {hasDirectContactAccess ? "Direct Phone" : "Koop India Desk"}
-                            </p>
+                            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-0.5">Direct Phone</p>
                             <p className="text-white font-bold text-sm group-hover:underline">{displayPhone}</p>
                           </div>
                         </a>
@@ -1075,7 +1073,7 @@ export default function SellerClientPage({ initialSeller }) {
                           </div>
                         </a>
                       )}
-                      {hasDirectContactAccess && (seller.whatsapp || seller.phone) ? (
+                      {hasDirectContactAccess && (seller.whatsapp || seller.phone) && (
                         <a
                           href={`https://wa.me/${(seller.whatsapp || seller.phone).replace(/\D/g, "")}?text=Hi, I am reaching out from Koop India regarding your products on ${seller.name}.`}
                           target="_blank"
@@ -1088,50 +1086,20 @@ export default function SellerClientPage({ initialSeller }) {
                             <p className="text-white font-bold text-sm group-hover:underline">Chat with Supplier</p>
                           </div>
                         </a>
-                      ) : (
-                        <a
-                          href={`https://wa.me/919599826131?text=Hi Koop India, I am interested in connecting with supplier: ${seller.name} (${slug})`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center gap-4 group cursor-pointer"
-                        >
-                          <div className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl flex-shrink-0 group-hover:bg-white/25 transition">💬</div>
-                          <div>
-                            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-0.5">Koop India Desk</p>
-                            <p className="text-white font-bold text-sm group-hover:underline">Connect on WhatsApp</p>
-                          </div>
-                        </a>
                       )}
-                      {(() => {
-                        let finalUrl = seller.mapUrl;
-                        if (finalUrl && finalUrl.includes("<iframe") && finalUrl.includes("src=")) {
-                          const match = finalUrl.match(/src="([^"]+)"/);
-                          if (match) finalUrl = match[1];
-                        }
-                        
-                        if (!finalUrl || (!finalUrl.includes("embed") && finalUrl.includes("google.com/maps"))) {
-                          const addressParts = [seller.address, seller.city, seller.state, seller.pincode].filter(Boolean);
-                          if (addressParts.length > 0) {
-                            finalUrl = `https://maps.google.com/maps?q=${encodeURIComponent(addressParts.join(", "))}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
-                          } else {
-                            finalUrl = null;
-                          }
-                        }
-
-                        return finalUrl ? (
-                          <div className="w-full mt-8 rounded-2xl overflow-hidden border-2 border-white/10 opacity-90 hover:opacity-100 transition-opacity bg-white/5" style={{ height: "220px" }}>
-                            <iframe 
-                              src={finalUrl}
-                              width="100%" 
-                              height="100%" 
-                              style={{ border: 0 }} 
-                              allowFullScreen="" 
-                              loading="lazy" 
-                              referrerPolicy="no-referrer-when-downgrade"
-                            />
-                          </div>
-                        ) : null;
-                      })()}
+                      {displayCity && (
+                        <div className="w-full mt-8 rounded-2xl overflow-hidden border-2 border-white/10 opacity-90 hover:opacity-100 transition-opacity bg-white/5" style={{ height: "220px" }}>
+                          <iframe
+                            src={`https://maps.google.com/maps?q=${encodeURIComponent(displayCity)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            allowFullScreen=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                   {Object.values(social).some(Boolean) && (
@@ -1214,7 +1182,7 @@ export default function SellerClientPage({ initialSeller }) {
                 </div>
               </div>
 
-              {seller.mapEmbedUrl && (
+              {hasDirectContactAccess && seller.mapEmbedUrl && (
                 <div className="mt-10 rounded-2xl overflow-hidden shadow-md border border-gray-200" style={{ height: "350px" }}>
                   <iframe src={seller.mapEmbedUrl} width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
                 </div>
@@ -1614,7 +1582,7 @@ export default function SellerClientPage({ initialSeller }) {
             <div>
               <h4 className="font-bold text-base mb-5" style={{ color: sc, fontFamily: 'Georgia, serif' }}>CONTACT</h4>
               <div className="space-y-3 text-sm font-medium opacity-90">
-                {[seller.address, seller.city, seller.state, seller.pincode].filter(Boolean).length > 0 && <p className="leading-relaxed">{[seller.address, seller.city, seller.state, seller.pincode].filter(Boolean).join(", ")}</p>}
+                {displayCity && <p className="leading-relaxed">{displayCity}</p>}
                 {displayEmail && <p><a href={`mailto:${displayEmail}`} className="hover:opacity-100 transition break-all">{displayEmail}</a></p>}
                 {displayPhone && <p><a href={`tel:${displayPhone}`} className="hover:opacity-100 transition">{displayPhone}</a></p>}
                 <p className="opacity-75 pt-2">Manufacturer | Brand Owner | Exporter</p>

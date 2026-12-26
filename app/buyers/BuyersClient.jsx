@@ -1,11 +1,12 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import MarketplaceHeader from "@/components/layout/MarketplaceHeader";
 import MarketplaceFooter from "@/components/layout/MarketplaceFooter";
 import BuyerCard from "@/components/ui/cards/BuyerCard";
 import DirectoryPagination from "@/components/ui/DirectoryPagination";
 import { usePaginatedDirectory } from "@/lib/usePaginatedDirectory";
-import { matchCategory, matchState, matchCity, extractBuyerCategories, CATEGORY_MAP, FILTER_STATES } from "@/lib/categoryAccess";
+import { matchCategory, matchSubcategory, matchState, matchCity, extractBuyerCategories, CATEGORY_MAP, FILTER_STATES } from "@/lib/categoryAccess";
 
 // SVG icon helpers
 const SearchIcon = () => (
@@ -35,24 +36,43 @@ const CATEGORIES = Object.entries(CATEGORY_MAP).map(([label, data]) => ({
   emoji: data.emoji,
 }));
 
-const STATES = [
-  "All States", "Delhi", "Maharashtra", "Gujarat", "Karnataka", "Rajasthan",
-  "Uttar Pradesh", "Tamil Nadu", "West Bengal", "Punjab", "Haryana",
-  "Madhya Pradesh", "Bihar", "Telangana", "Andhra Pradesh", "Kerala",
-  "Odisha", "Assam", "Jharkhand", "Uttarakhand", "Himachal Pradesh",
-];
+const slugifyCategory = (label = "") =>
+  label.toLowerCase().replace(/ & /g, "-").replace(/\s+/g, "-");
+
+const resolveStateOption = (raw = "") => {
+  if (!raw || raw === "All States") return "All States";
+  return FILTER_STATES.find((st) => st !== "All States" && matchState(raw, st)) || "All States";
+};
 
 const Skeleton = ({ cls }) => <div className={`animate-pulse bg-gray-200 rounded-lg ${cls}`} />;
 
 // Helper to match buyer against a list of selected category labels
-// Helper to match buyer against a list of selected category labels
 const matchBuyerCategories = (b, catList) => {
   if (!catList || catList.length === 0) return true;
   const buyerCats = extractBuyerCategories(b);
-  return catList.some(cat => matchCategory(buyerCats, cat));
+  return catList.some((cat) => matchCategory(buyerCats, cat));
 };
 
 export default function BuyersClient() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
+  const initialSub = searchParams.get("sub") || "All";
+  const initialState = resolveStateOption(searchParams.get("state") || "");
+  const initialCity = searchParams.get("city") || "";
+  const initialCats = useMemo(() => {
+    const rawCat = searchParams.get("category") || "";
+    if (!rawCat) return [];
+    const tokens = rawCat.split(",").map((t) => t.trim()).filter(Boolean);
+    const matched = [];
+    for (const tok of tokens) {
+      const found = CATEGORIES.find(
+        (c) => c.label.toLowerCase() === tok.toLowerCase() || slugifyCategory(c.label) === tok.toLowerCase()
+      );
+      if (found && !matched.includes(found.label)) matched.push(found.label);
+    }
+    return matched;
+  }, [searchParams]);
+
   const {
     items: buyers,
     loading,
@@ -68,12 +88,49 @@ export default function BuyersClient() {
     loadAllForFiltering,
   } = usePaginatedDirectory("buyers", 100);
   const [filterPage, setFilterPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [selectedCategories, setSelectedCategories] = useState(initialCats);
+  const [selectedSubcategory, setSelectedSubcategory] = useState(initialSub);
   const [categorySearch, setCategorySearch] = useState("");
-  const [stateSel, setStateSel] = useState("All States");
-  const [citySel, setCitySel] = useState("");
+  const [stateSel, setStateSel] = useState(initialState);
+  const [citySel, setCitySel] = useState(initialCity);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  const isFiltered = Boolean(
+    searchQuery.trim() ||
+    selectedCategories.length > 0 ||
+    (selectedSubcategory && selectedSubcategory !== "All") ||
+    stateSel !== "All States" ||
+    citySel.trim()
+  );
+
+  // Automatically load full directory whenever a filter is active so pagination never hides matching buyers
+  useEffect(() => {
+    if (!isFiltered || allLoaded) return;
+    if (!hasMore && totalCount !== null && totalCount <= buyers.length) return;
+    const hasImmediateFilter =
+      selectedCategories.length > 0 ||
+      (selectedSubcategory && selectedSubcategory !== "All") ||
+      stateSel !== "All States" ||
+      Boolean(initialQuery || initialCity);
+    const delay = hasImmediateFilter ? 0 : 300;
+    const timer = setTimeout(() => {
+      loadAllForFiltering();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [
+    isFiltered,
+    allLoaded,
+    hasMore,
+    totalCount,
+    buyers.length,
+    selectedCategories.length,
+    selectedSubcategory,
+    stateSel,
+    initialQuery,
+    initialCity,
+    loadAllForFiltering,
+  ]);
 
   // Categories filtered by the sidebar's search input
   const visibleCategories = useMemo(() => {
@@ -82,26 +139,44 @@ export default function BuyersClient() {
     return CATEGORIES.filter(c => c.label.toLowerCase().includes(q));
   }, [categorySearch]);
 
-  // Filter buyers based on search query, selected checkbox categories, state, and city
+  // Filter buyers based on search query, selected checkbox categories, subcategory, state, and city
   const filteredBuyers = useMemo(() => {
     return buyers.filter(b => {
-      if (b.status === "paused" || b.status === "draft") return false;
+      const statusNorm = String(b.status || "").trim().toLowerCase();
+      if (statusNorm === "paused" || statusNorm === "draft") return false;
 
       let match = true;
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
         const name = (b.buyerName || b.companyName || b.name || "").toLowerCase();
         const cat = (b.category || "").toLowerCase();
+        const sub = (b.subcategory || "").toLowerCase();
         const state = (b.state || "").toLowerCase();
         const city = (b.city || "").toLowerCase();
+        const district = (b.district || "").toLowerCase();
         const biz = (b.businessType || "").toLowerCase();
         const req = Array.isArray(b.requirements)
-          ? b.requirements.join(" ").toLowerCase()
-          : (b.requirements || b.requirement || "").toLowerCase();
+          ? b.requirements.map(r => (typeof r === "string" ? r : r?.name || r?.label || "")).join(" ").toLowerCase()
+          : String(b.requirements || b.requirement || "").toLowerCase();
         const prodCats = Array.isArray(b.productCategories)
-          ? b.productCategories.map(c => typeof c === "string" ? c : (c.name || "")).join(" ").toLowerCase()
+          ? b.productCategories.map(c => (typeof c === "string" ? c : c?.name || c?.label || "")).join(" ").toLowerCase()
           : "";
-        if (!(name.includes(q) || cat.includes(q) || state.includes(q) || city.includes(q) || biz.includes(q) || req.includes(q) || prodCats.includes(q))) {
+        const prodCatText = String(b.productCategoryText || "").toLowerCase();
+        if (
+          !(
+            name.includes(q) ||
+            cat.includes(q) ||
+            sub.includes(q) ||
+            state.includes(q) ||
+            city.includes(q) ||
+            district.includes(q) ||
+            biz.includes(q) ||
+            req.includes(q) ||
+            prodCats.includes(q) ||
+            prodCatText.includes(q) ||
+            matchCity([b.city, b.district], q)
+          )
+        ) {
           match = false;
         }
       }
@@ -112,29 +187,27 @@ export default function BuyersClient() {
         }
       }
 
+      if (match && selectedSubcategory && selectedSubcategory !== "All") {
+        if (!matchSubcategory(b, selectedSubcategory)) {
+          match = false;
+        }
+      }
+
       if (match && stateSel !== "All States") {
-        const matchPreferred = Array.isArray(b.preferredStates) && b.preferredStates.some(st => matchState(st, stateSel));
-        if (!matchState(b.state, stateSel) && !matchPreferred) {
+        if (!matchState(b.state, stateSel, [b.city, b.district]) && !matchState(b.preferredStates, stateSel)) {
           match = false;
         }
       }
 
       if (match && citySel.trim()) {
-        if (!matchCity(b.city, citySel) && !matchCity(b.district, citySel)) {
+        if (!matchCity([b.city, b.district], citySel)) {
           match = false;
         }
       }
 
       return match;
     });
-  }, [buyers, searchQuery, selectedCategories, stateSel, citySel]);
-
-  const isFiltered = Boolean(
-    searchQuery.trim() ||
-    selectedCategories.length > 0 ||
-    stateSel !== "All States" ||
-    citySel.trim()
-  );
+  }, [buyers, searchQuery, selectedCategories, selectedSubcategory, stateSel, citySel]);
 
   const displayedBuyers = useMemo(() => {
     if (!allLoaded) return filteredBuyers;
@@ -156,14 +229,23 @@ export default function BuyersClient() {
   const clearCategories = () => {
     setFilterPage(1);
     setSelectedCategories([]);
+    setSelectedSubcategory("All");
   };
 
   const clearFilters = () => {
     setFilterPage(1);
     setSearchQuery("");
     setSelectedCategories([]);
+    setSelectedSubcategory("All");
     setStateSel("All States");
     setCitySel("");
+  };
+
+  const handleSearchTrigger = () => {
+    setFilterPage(1);
+    if (isFiltered && !allLoaded && (hasMore || totalCount === null || totalCount > buyers.length)) {
+      loadAllForFiltering();
+    }
   };
 
   return (
@@ -186,6 +268,7 @@ export default function BuyersClient() {
                   placeholder="Search buyers, requirements or categories..."
                   value={searchQuery}
                   onChange={e => { setFilterPage(1); setSearchQuery(e.target.value); }}
+                  onKeyDown={e => { if (e.key === "Enter") handleSearchTrigger(); }}
                   className="flex-1 text-sm py-2 outline-none text-gray-700 placeholder:text-gray-400 bg-transparent"
                 />
               </div>
@@ -196,7 +279,7 @@ export default function BuyersClient() {
                   onChange={e => { setFilterPage(1); setStateSel(e.target.value); }}
                   className="appearance-none bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-600 pl-3 pr-7 py-2.5 rounded-xl outline-none cursor-pointer hover:border-gray-300 min-w-[130px]"
                 >
-                  {STATES.map(o => <option key={o}>{o}</option>)}
+                  {FILTER_STATES.map(o => <option key={o}>{o}</option>)}
                 </select>
               </div>
 
@@ -208,17 +291,20 @@ export default function BuyersClient() {
                   placeholder="City (e.g. Delhi)"
                   value={citySel}
                   onChange={e => { setFilterPage(1); setCitySel(e.target.value); }}
+                  onKeyDown={e => { if (e.key === "Enter") handleSearchTrigger(); }}
                   className="bg-transparent text-xs font-semibold text-gray-700 outline-none w-full pl-2 placeholder:text-gray-400"
                 />
                 {citySel && (
-                  <button onClick={() => setCitySel("")} className="text-gray-400 hover:text-gray-600 ml-1 text-xs">
+                  <button onClick={() => { setFilterPage(1); setCitySel(""); }} className="text-gray-400 hover:text-gray-600 ml-1 text-xs">
                     ×
                   </button>
                 )}
               </div>
 
               <button
-                className="bg-[#F97316] hover:bg-orange-600 text-white font-black px-7 py-2.5 rounded-xl transition-all hover:scale-105 shadow-lg shadow-orange-400/30 text-sm flex-shrink-0 flex items-center gap-2 justify-center"
+                type="button"
+                onClick={handleSearchTrigger}
+                className="bg-[#F97316] hover:bg-orange-600 text-white font-black px-7 py-2.5 rounded-xl transition-all hover:scale-105 shadow-lg shadow-orange-400/30 text-sm flex-shrink-0 flex items-center gap-2 justify-center cursor-pointer"
               >
                 Search
               </button>
@@ -228,26 +314,27 @@ export default function BuyersClient() {
             <div className="mt-2 grid grid-cols-2 gap-2 md:hidden">
               <select
                 value={stateSel}
-                onChange={e => setStateSel(e.target.value)}
+                onChange={e => { setFilterPage(1); setStateSel(e.target.value); }}
                 className="w-full appearance-none bg-white/10 text-white border border-white/20 text-xs font-semibold px-3 py-2 rounded-xl outline-none"
               >
-                {STATES.map(o => <option key={o} value={o} className="text-gray-800">{o}</option>)}
+                {FILTER_STATES.map(o => <option key={o} value={o} className="text-gray-800">{o}</option>)}
               </select>
               <input
                 type="text"
                 placeholder="City..."
                 value={citySel}
-                onChange={e => setCitySel(e.target.value)}
+                onChange={e => { setFilterPage(1); setCitySel(e.target.value); }}
+                onKeyDown={e => { if (e.key === "Enter") handleSearchTrigger(); }}
                 className="w-full bg-white/10 text-white placeholder:text-white/60 border border-white/20 text-xs font-semibold px-3 py-2 rounded-xl outline-none"
               />
             </div>
 
-            {(selectedCategories.length > 0 || stateSel !== "All States" || citySel || searchQuery) && (
+            {(selectedCategories.length > 0 || (selectedSubcategory && selectedSubcategory !== "All") || stateSel !== "All States" || citySel || searchQuery) && (
               <div className="flex flex-wrap items-center gap-2 mt-3 px-1">
                 {citySel && (
                   <span className="text-[11px] font-bold bg-white/20 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
                     📍 {citySel}
-                    <button onClick={() => setCitySel("")} className="ml-1 hover:text-orange-300 font-black">×</button>
+                    <button onClick={() => { setFilterPage(1); setCitySel(""); }} className="ml-1 hover:text-orange-300 font-black">×</button>
                   </span>
                 )}
                 {selectedCategories.length > 0 && (
@@ -256,16 +343,22 @@ export default function BuyersClient() {
                     <button onClick={clearCategories} className="ml-1 hover:text-orange-300 font-black">×</button>
                   </span>
                 )}
+                {selectedSubcategory && selectedSubcategory !== "All" && (
+                  <span className="text-[11px] font-bold bg-white/20 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
+                    🔖 {selectedSubcategory}
+                    <button onClick={() => { setFilterPage(1); setSelectedSubcategory("All"); }} className="ml-1 hover:text-orange-300 font-black">×</button>
+                  </span>
+                )}
                 {stateSel !== "All States" && (
                   <span className="text-[11px] font-bold bg-white/20 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
                     📍 {stateSel}
-                    <button onClick={() => setStateSel("All States")} className="ml-1 hover:text-orange-300 font-black">×</button>
+                    <button onClick={() => { setFilterPage(1); setStateSel("All States"); }} className="ml-1 hover:text-orange-300 font-black">×</button>
                   </span>
                 )}
                 {searchQuery && (
                   <span className="text-[11px] font-bold bg-white/20 text-white px-3 py-1 rounded-full flex items-center gap-1.5">
                     🔍 &ldquo;{searchQuery}&rdquo;
-                    <button onClick={() => setSearchQuery("")} className="ml-1 hover:text-orange-300 font-black">×</button>
+                    <button onClick={() => { setFilterPage(1); setSearchQuery(""); }} className="ml-1 hover:text-orange-300 font-black">×</button>
                   </span>
                 )}
                 <button
@@ -364,6 +457,7 @@ export default function BuyersClient() {
                 <div className="flex items-center justify-between text-[11px] text-gray-500 pt-2.5 pb-1 px-1">
                   <button
                     onClick={() => {
+                      setFilterPage(1);
                       if (visibleCategories.length > 0 && visibleCategories.every(c => selectedCategories.includes(c.label))) {
                         const visibleLabels = visibleCategories.map(c => c.label);
                         setSelectedCategories(prev => prev.filter(c => !visibleLabels.includes(c)));

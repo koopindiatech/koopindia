@@ -87,7 +87,7 @@ export default function BuyerCard({ b }) {
 
   return (
     <Link
-      href={b.slug ? `/buyers/${b.slug}` : "/marketplace"}
+      href={b.slug ? `/buyers/${b.slug}` : "/brand-connect"}
       prefetch={false}
       target="_blank"
       className="flex flex-col bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-[18px] group transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:border-orange-200 h-full"

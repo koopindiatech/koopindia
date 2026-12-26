@@ -202,7 +202,7 @@ export function HomeLatestBuyers() {
               Latest Listed <span className="text-[#F97316]">Buyers</span>
             </h2>
           </div>
-          <Link href="/marketplace"
+          <Link href="/brand-connect"
             className="text-sm font-bold text-[#F97316] border border-[#F97316] hover:bg-[#F97316] hover:text-white px-4 py-2 rounded-xl transition-all self-start sm:self-auto">
             View All Buyers →
           </Link>
@@ -266,7 +266,7 @@ export function HomeLatestBuyers() {
             <div className="text-4xl mb-2">🔍</div>
             <p className="font-bold text-gray-500">No buyers found</p>
             <p className="text-sm text-gray-400 mt-1">Try a different keyword or browse all</p>
-            <Link href="/marketplace" className="mt-3 inline-block bg-[#F97316] text-white font-bold text-sm px-5 py-2 rounded-xl hover:bg-orange-600 transition-all">
+            <Link href="/brand-connect" className="mt-3 inline-block bg-[#F97316] text-white font-bold text-sm px-5 py-2 rounded-xl hover:bg-orange-600 transition-all">
               Browse All Buyers
             </Link>
           </div>
@@ -286,7 +286,7 @@ export function HomeLatestBuyers() {
               <p className="font-black text-base">Grow Your Buyer Nationwide</p>
               <p className="text-white/80 text-xs">Join 1000+ verified buyers on Koop India</p>
             </div>
-            <Link href="/marketplace"
+            <Link href="/brand-connect"
               className="bg-[#F97316] hover:bg-orange-600 text-white font-black px-5 py-2.5 rounded-xl text-sm transition-all hover:scale-105 shadow-lg whitespace-nowrap">
               List Now →
             </Link>

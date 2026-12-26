@@ -29,7 +29,7 @@ const MarketplaceHeader = () => {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[64px] gap-4">
-          <Link href="/marketplace" onClick={close} className="flex items-center gap-2 flex-shrink-0">
+          <Link href="/brand-connect" onClick={close} className="flex items-center gap-2 flex-shrink-0">
             <div className="flex items-center gap-1.5">
               <div className="w-8 h-8 bg-[#1e3a5f] rounded-lg flex items-center justify-center flex-shrink-0">
                 <span className="text-white font-black text-sm leading-none">K</span>
@@ -47,7 +47,7 @@ const MarketplaceHeader = () => {
 
           <div className="hidden lg:flex items-center gap-6">
             <nav className="flex items-center gap-1 text-[13px] font-semibold text-gray-700">
-              <Link href="/marketplace" className="px-3 py-2 rounded hover:text-[#f97316] transition-colors whitespace-nowrap">
+              <Link href="/brand-connect" className="px-3 py-2 rounded hover:text-[#f97316] transition-colors whitespace-nowrap">
                 Home
               </Link>
               <Link href="/sellers" className="px-3 py-2 rounded hover:text-[#f97316] transition-colors whitespace-nowrap">
@@ -108,7 +108,7 @@ const MarketplaceHeader = () => {
 
         <div className="flex flex-col h-[calc(100%-65px)]">
           <div className="flex-1 overflow-y-auto py-2">
-            <Link href="/marketplace" onClick={close} className="flex items-center justify-between px-5 py-3.5 font-semibold text-gray-800 hover:bg-gray-50 border-b border-gray-100">Home</Link>
+            <Link href="/brand-connect" onClick={close} className="flex items-center justify-between px-5 py-3.5 font-semibold text-gray-800 hover:bg-gray-50 border-b border-gray-100">Home</Link>
             <Link href="/sellers" onClick={close} className="flex items-center justify-between px-5 py-3.5 font-semibold text-gray-800 hover:bg-gray-50 border-b border-gray-100">Sellers</Link>
             <Link href="/buyers" onClick={close} className="flex items-center justify-between px-5 py-3.5 font-semibold text-gray-800 hover:bg-gray-50 border-b border-gray-100">Buyers</Link>
           </div>

@@ -1281,7 +1281,7 @@ export default function SellersPage() {
                                   {s.status === "live" ? <><PauseCircle size={13} /> Pause</> : <><PlayCircle size={13} /> Activate</>}
                                 </button>
                                 <button onClick={() => toggleFeatured(s.id, s.isFeatured)} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 text-left">
-                                  <Star size={13} className={s.isFeatured ? "text-orange-500 fill-orange-500" : ""} /> {s.isFeatured ? "Unfeature" : "Feature on Marketplace"}
+                                  <Star size={13} className={s.isFeatured ? "text-orange-500 fill-orange-500" : ""} /> {s.isFeatured ? "Unfeature" : "Feature on Brand Connect"}
                                 </button>
                                 <button onClick={() => { window.open(`/${s.slug}`, "_blank"); setMenuId(null); }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 text-left"><ExternalLink size={13} /> View Site</button>
                                 <div className="border-t border-gray-100 my-1" />

@@ -268,6 +268,16 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/marketplace",
+        destination: "/brand-connect",
+        permanent: true,
+      },
+      {
+        source: "/marketplace/:path*",
+        destination: "/brand-connect/:path*",
+        permanent: true,
+      },
+      {
         source: "/apple-touch-icon.png",
         destination: "/favican.png",
         permanent: true,

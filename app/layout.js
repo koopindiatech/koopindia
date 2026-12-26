@@ -207,7 +207,7 @@ export default function RootLayout({ children }) {
                 target: {
                   "@type": "EntryPoint",
                   urlTemplate:
-                    "https://www.koopindia.com/marketplace?q={search_term_string}",
+                    "https://www.koopindia.com/brand-connect?q={search_term_string}",
                 },
                 "query-input": "required name=search_term_string",
               },

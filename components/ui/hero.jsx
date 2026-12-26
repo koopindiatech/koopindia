@@ -343,7 +343,7 @@ const HeroSection = ({ onOpenModal }) => {
                 </button>
 
                 {/* <a
-                  href="/marketplace"
+                  href="/brand-connect"
                   className="flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-lg font-bold hover:bg-white hover:text-[#0a1128] transition-all cursor-pointer group"
                 >
                   <span className="text-lg">🏪</span>

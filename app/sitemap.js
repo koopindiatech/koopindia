@@ -158,7 +158,7 @@ export default async function sitemap() {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/marketplace`,
+      url: `${baseUrl}/brand-connect`,
       lastModified,
       changeFrequency: "daily",
       priority: 0.95,

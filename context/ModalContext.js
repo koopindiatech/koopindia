@@ -11,7 +11,7 @@ const MARKETPLACE_REPEAT_DELAY_MS = 60000;
 
 const STATIC_ROUTES_MODAL = [
   "/", "/aboutus", "/blog", "/contactus", "/digital-marketing",
-  "/documentation-compliance", "/gst-registration", "/marketplace",
+  "/documentation-compliance", "/gst-registration", "/brand-connect", "/marketplace",
   "/privacy", "/seller-onboarding", "/services", "/solutions",
   "/startup-consulting", "/tech-solutions", "/term-services",
   "/terms-and-conditions", "/termsevices", "/website-development",
@@ -31,6 +31,7 @@ function isSellerPage(path) {
     path.startsWith("/adminpanel") ||
     path.startsWith("/sellers") ||
     path.startsWith("/buyers") ||
+    path.startsWith("/brand-connect") ||
     path.startsWith("/marketplace") ||
     path.startsWith("/company-registration") ||
     path.startsWith("/fssai-registration") ||
@@ -43,6 +44,8 @@ function isSellerPage(path) {
 function isMarketplaceModalRoute(path) {
   if (!path) return false;
   return (
+    path === "/brand-connect" ||
+    path.startsWith("/brand-connect/") ||
     path === "/marketplace" ||
     path.startsWith("/marketplace/") ||
     path === "/sellers" ||
@@ -54,7 +57,7 @@ function isMarketplaceModalRoute(path) {
 }
 
 const NO_MODAL_PAGES = ["/services"];
-const isNoModal = (path) => NO_MODAL_PAGES.includes(path) || path.startsWith("/adminpanel") || path.startsWith("/marketplace") || path.startsWith("/sellers") || path.startsWith("/buyers") || isSellerPage(path);
+const isNoModal = (path) => NO_MODAL_PAGES.includes(path) || path.startsWith("/adminpanel") || path.startsWith("/brand-connect") || path.startsWith("/marketplace") || path.startsWith("/sellers") || path.startsWith("/buyers") || isSellerPage(path);
 
 
 export const ModalProvider = ({ children }) => {

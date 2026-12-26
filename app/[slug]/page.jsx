@@ -283,12 +283,11 @@ export default async function SellerPage({ params }) {
                 .slice(0, 300),
             }
           : {}),
-        ...(initialSeller.city || initialSeller.state
+        ...(initialSeller.city
           ? {
               address: {
                 "@type": "PostalAddress",
-                ...(initialSeller.city ? { addressLocality: initialSeller.city } : {}),
-                ...(initialSeller.state ? { addressRegion: initialSeller.state } : {}),
+                addressLocality: initialSeller.city,
                 addressCountry: initialSeller.country || "IN",
               },
             }

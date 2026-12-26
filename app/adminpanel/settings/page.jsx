@@ -187,7 +187,7 @@ export default function SettingsPage() {
       setPartnerLogos(normalizedLogos);
       setTopBanners(normalizedTopBanners);
       setBottomBanners(normalizedBottomBanners);
-      showBannerToast("success", "Marketplace settings updated successfully!");
+      showBannerToast("success", "Brand Connect settings updated successfully!");
     } catch (e) {
       console.error("Marketplace save error:", e);
       showBannerToast("error", "Failed to save marketplace settings.");
@@ -203,7 +203,7 @@ export default function SettingsPage() {
         partnerLogos: normalized,
         updatedAt: serverTimestamp(),
       }, { merge: true });
-      showBannerToast("success", "Partner logos updated & live on marketplace!");
+      showBannerToast("success", "Partner logos updated & live on Brand Connect!");
     } catch (err) {
       console.error("Auto save error:", err);
       showBannerToast("error", "Failed to save logo changes.");
@@ -341,7 +341,7 @@ export default function SettingsPage() {
             activeTab === "marketplace" ? "border-orange-500 text-orange-600" : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
-          Marketplace Page
+          Brand Connect Page
         </button>
         <button
           onClick={() => setActiveTab("users")}
@@ -487,8 +487,8 @@ export default function SettingsPage() {
             <Globe size={14} className="text-orange-500" />
           </div>
           <div className="flex-1">
-            <h2 className="text-gray-900 font-bold text-sm">Marketplace Page</h2>
-            <p className="text-gray-400 text-xs">Customize content for the marketplace page</p>
+            <h2 className="text-gray-900 font-bold text-sm">Brand Connect Page</h2>
+            <p className="text-gray-400 text-xs">Customize content for the Brand Connect page</p>
           </div>
         </div>
         
@@ -796,7 +796,7 @@ export default function SettingsPage() {
                 disabled={marketplaceSaving}
                 className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white text-sm font-bold px-6 py-3 rounded-xl transition-all shadow-md shadow-orange-500/20 mt-2 w-fit"
               >
-                {marketplaceSaving ? <><Loader2 size={16} className="animate-spin" /> Saving...</> : <><Save size={16} /> Save Marketplace Settings</>}
+                {marketplaceSaving ? <><Loader2 size={16} className="animate-spin" /> Saving...</> : <><Save size={16} /> Save Brand Connect Settings</>}
               </button>
             </>
           )}

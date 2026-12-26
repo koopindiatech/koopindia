@@ -4,7 +4,7 @@ import FloatingContact from "@/components/FloatingComponent";
 
 const STATIC_ROUTES = [
   "/", "/aboutus", "/blog", "/contactus", "/digital-marketing",
-  "/documentation-compliance", "/gst-registration", "/marketplace",
+  "/documentation-compliance", "/gst-registration", "/brand-connect", "/marketplace",
   "/privacy", "/seller-onboarding", "/services", "/solutions",
   "/startup-consulting", "/tech-solutions", "/term-services",
   "/terms-and-conditions", "/termsevices", "/website-development",
@@ -26,6 +26,7 @@ function isSellerSlugRoute(pathname) {
     pathname.startsWith("/adminpanel") ||
     pathname.startsWith("/sellers") ||
     pathname.startsWith("/buyers") ||
+    pathname.startsWith("/brand-connect") ||
     pathname.startsWith("/marketplace") ||
     pathname.startsWith("/company-registration") ||
     pathname.startsWith("/fssai-registration") ||
@@ -39,6 +40,7 @@ export default function ExtrasWrapper() {
   const noLayoutRoutes = ["/services"];
   const hideExtras =
     noLayoutRoutes.includes(pathname) ||
+    pathname.startsWith("/brand-connect") ||
     pathname.startsWith("/marketplace") ||
     pathname.startsWith("/adminpanel") ||
     pathname.startsWith("/sellers") ||

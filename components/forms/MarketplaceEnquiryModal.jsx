@@ -94,6 +94,7 @@ function getLeadSourceFromPath(path) {
   if (!path) return "marketplace_popup";
   if (path === "/sellers" || path.startsWith("/sellers/")) return "sellers_listing_popup";
   if (path === "/buyers" || path.startsWith("/buyers/")) return "buyers_listing_popup";
+  if (path === "/brand-connect" || path.startsWith("/brand-connect/")) return "brand_connect_popup";
   if (path === "/marketplace" || path.startsWith("/marketplace/")) return "marketplace_popup";
   return "seller_profile_popup";
 }
@@ -205,7 +206,7 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
     try {
       const normalizedPhone = spamCheck.cleanedPhone || form.phone.trim();
       const source = getLeadSourceFromPath(pagePath);
-      const targetPath = pagePath || "/marketplace";
+      const targetPath = pagePath || "/brand-connect";
 
       const enquiryId = await addEnquiry(
         shield.attachMeta({
@@ -412,7 +413,7 @@ export default function MarketplaceEnquiryModal({ isOpen, onClose, onSubmitted, 
                     </h2>
                     <p className="mt-1 text-[11px] sm:text-[12px] text-slate-800 leading-snug max-w-sm mx-auto">
                       Connect with buyers, sellers and distributors through{" "}
-                      <strong className="font-bold text-[#0a3366]">KOOP INDIA Marketplace.</strong>
+                      <strong className="font-bold text-[#0a3366]">KOOP INDIA Brand Connect.</strong>
                     </p>
                   </div>
 

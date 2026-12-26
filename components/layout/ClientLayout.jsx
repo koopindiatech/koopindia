@@ -8,7 +8,7 @@ import { useEffect } from "react";
 // Known static top-level routes — anything else is treated as a seller slug
 const STATIC_ROUTES = [
   "/", "/aboutus", "/blog", "/contactus", "/digital-marketing",
-  "/documentation-compliance", "/gst-registration", "/marketplace",
+  "/documentation-compliance", "/gst-registration", "/brand-connect", "/marketplace",
   "/privacy", "/seller-onboarding", "/services", "/solutions",
   "/startup-consulting", "/tech-solutions", "/term-services",
   "/terms-and-conditions", "/termsevices", "/website-development",
@@ -32,6 +32,7 @@ function isSellerSlugRoute(pathname) {
     pathname.startsWith("/adminpanel") ||
     pathname.startsWith("/sellers") ||
     pathname.startsWith("/buyers") ||
+    pathname.startsWith("/brand-connect") ||
     pathname.startsWith("/marketplace") ||
     pathname.startsWith("/seller-buyer-registration") ||
     pathname.startsWith("/api");
@@ -45,7 +46,7 @@ export default function ClientLayout({ children }) {
   const isAdmin = pathname.startsWith("/adminpanel");
   const isSeller = pathname.startsWith("/sellers") || isSellerSlugRoute(pathname);
   const isBuyer = pathname.startsWith("/buyers");
-  const isMarketplace = pathname.startsWith("/marketplace");
+  const isMarketplace = pathname.startsWith("/brand-connect") || pathname.startsWith("/marketplace");
   const isSellerBuyerReg = pathname.startsWith("/seller-buyer-registration");
   const isCustomLanding = pathname.startsWith("/custom-website-development");
   const hideGlobalLayout =

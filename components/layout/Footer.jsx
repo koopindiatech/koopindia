@@ -162,7 +162,7 @@ const Footer = ({ onOpenModal }) => {
           <h3 className="font-bold text-lg mb-4 text-[#F97316]">PRODUCT</h3>
           <ul className="space-y-2">
             <li>
-              <Link href="/marketplace" className="hover:text-[#F97316]">
+              <Link href="/brand-connect" className="hover:text-[#F97316]">
                 For Products
               </Link>
             </li>

@@ -1,116 +1,131 @@
 import Link from "next/link";
 import Image from "next/image";
 
-const ini = (n = "") =>
-  n
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0] || "")
-    .join("")
-    .toUpperCase();
+const safeStr = (v) => (typeof v === "string" ? v : v?.name || v?.label || "");
+
+const getInitials = (name = "") => {
+  const words = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^a-zA-Z0-9]/g, ""))
+    .filter(Boolean);
+  if (words.length === 0) return "S";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+};
+
+const getProductsText = (s) => {
+  const productNames = Array.isArray(s.products)
+    ? s.products
+        .map((p) => (typeof p === "string" ? p.trim() : (p?.name || p?.title || "").trim()))
+        .filter(Boolean)
+    : [];
+  if (productNames.length > 0) return productNames.slice(0, 6).join(", ");
+
+  const catNames = Array.isArray(s.productCategories)
+    ? s.productCategories
+        .map((c) => safeStr(c).trim())
+        .filter((c) => c && !/^all products$/i.test(c))
+    : [];
+  if (catNames.length > 0) return catNames.slice(0, 5).join(", ");
+
+  return safeStr(s.subcategory) || safeStr(s.category) || "View full product catalog";
+};
 
 export default function SellerCard({ s }) {
-  const color = s.primaryColor || "#1e3a5f";
-  const badge = s.status === "live" ? "Premium" : "Verified";
-  const safeStr = (v) => (typeof v === "string" ? v : v?.name || v?.label || "");
-
-  const getCertification = () => {
-    const validCert = (s.certifications || [])
-      .map(safeStr)
-      .map(c => c.replace(/\bfssai\b/gi, "").replace(/^[/\s,&-]+|[/\s,&-]+$/g, "").trim())
-      .find(c => Boolean(c));
-    if (validCert) return validCert;
-
-    if (s.certification) {
-      const cleanSingle = s.certification.replace(/\bfssai\b/gi, "").replace(/^[/\s,&-]+|[/\s,&-]+$/g, "").trim();
-      if (cleanSingle) return cleanSingle;
-    }
-    return "GST / MSME";
-  };
-
-  const rows = [
-    { label: "Business Type", val: s.natureOfBusiness || s.businessType || "Manufacturer" },
-    { label: "Location", val: (s.city ? s.city + ", " : "") + (s.state || "India") },
-    { label: "Category", val: safeStr(s.productCategories?.[0]) || s.category || "General" },
-    { label: "Certification", val: getCertification() },
-  ];
+  const displayName = s.name || s.companyName || "Seller";
+  const categoryLabel =
+    safeStr(s.category) || safeStr(s.productCategories?.[0]) || s.natureOfBusiness || "Seller";
+  const businessTypeDisplay = s.natureOfBusiness || s.businessType || "Manufacturer";
+  const establishedYear = s.establishmentYear || s.estYear || "";
+  const cityOnly = (s.city || "").trim() || "India";
+  const productsText = getProductsText(s);
+  const accentColor = s.primaryColor || "#1e3a5f";
 
   return (
     <Link
-      href={s.slug ? `/${s.slug}` : "/marketplace"}
+      href={s.slug ? `/${s.slug}` : "/brand-connect"}
       prefetch={false}
       target="_blank"
-      className="flex flex-col bg-white rounded-xl overflow-hidden group transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-      style={{ boxShadow: "0 1px 8px rgba(0,0,0,0.07)" }}
+      className="flex flex-col bg-white rounded-2xl border border-gray-200/90 overflow-hidden group transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:border-orange-200 h-full"
     >
-            <div className="px-3 pt-3 pb-0">
-        <span
-          className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-2 py-0.5 rounded text-white"
-          style={{ background: badge === "Premium" ? "#1e3a5f" : "#6b7280" }}
-        >
-          {badge === "Premium" ? "★ " : "✔ "}
-          {badge}
+      {/* Large Top Logo Showcase */}
+      <div className="w-full h-[112px] sm:h-[120px] bg-white border-b border-gray-100 flex items-center justify-center px-4 py-3 relative overflow-hidden">
+        {s.logoUrl ? (
+          <Image
+            src={s.logoUrl}
+            alt={displayName}
+            fill
+            className="object-contain p-3.5 transition-transform duration-300 group-hover:scale-[1.03]"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div
+            className="w-14 h-14 rounded-xl flex items-center justify-center font-black text-lg select-none border"
+            style={{
+              backgroundColor: `${accentColor}12`,
+              borderColor: `${accentColor}28`,
+              color: accentColor,
+            }}
+          >
+            {getInitials(displayName)}
+          </div>
+        )}
+      </div>
+
+      {/* Card Body */}
+      <div className="p-3 sm:p-3.5 flex flex-col flex-1">
+        {/* Category Pill */}
+        <span className="inline-block self-start max-w-full truncate px-2.5 py-0.5 rounded-full bg-[#fff4ec] text-[#c26d2d] text-[10px] font-semibold leading-none mb-1.5">
+          {categoryLabel}
         </span>
-      </div>
 
-            <div className="flex items-center justify-center pt-2 pb-1.5 px-3">
-        <div className="w-full h-[90px] rounded-lg overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center relative">
-          {s.logoUrl ? (
-            <Image
-              src={s.logoUrl}
-              alt={s.name || "Logo"}
-              fill
-              className="object-contain p-1.5"
-              sizes="(max-width: 768px) 100vw, 200px"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <span className="font-black text-xl" style={{ color }}>
-              {ini(s.name)}
-            </span>
-          )}
-        </div>
-      </div>
+        {/* Full Seller Name */}
+        <h3
+          className="font-extrabold text-gray-900 text-[13.5px] sm:text-[14.5px] leading-snug line-clamp-1 mb-2 group-hover:text-[#f0640c] transition-colors"
+          title={displayName}
+        >
+          {displayName}
+        </h3>
 
-      {/* Category + Name */}
-      <div className="px-3 pb-1.5">
-        <p className="text-[10px] font-bold mb-0.5 truncate" style={{ color }}>
-          {s.category || s.natureOfBusiness || "Manufacturer"}
-        </p>
-        <p className="font-extrabold text-gray-900 text-[12px] leading-snug line-clamp-1">
-          {s.name || s.companyName}
-        </p>
-      </div>
-
-            <div className="px-3 pb-2 flex-1">
-        <div className="border-t border-gray-100 pt-1.5 space-y-1">
-          {rows.map((r) => (
-            <div key={r.label} className="flex items-start justify-between gap-1">
-              <span className="text-gray-400 text-[9px] font-medium flex-shrink-0">{r.label}:</span>
-              <span className="text-[9px] font-bold text-right line-clamp-1" style={{ color }}>
-                {r.val}
-              </span>
+        {/* Key Metadata (City only, no contact number, no certification) */}
+        <div className="space-y-0.5 text-[11px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-gray-500 font-medium flex-shrink-0">Business type</span>
+            <span className="font-bold text-gray-900 text-right truncate">{businessTypeDisplay}</span>
+          </div>
+          {establishedYear && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-500 font-medium flex-shrink-0">Established</span>
+              <span className="font-bold text-gray-900 text-right truncate">{establishedYear}</span>
             </div>
-          ))}
+          )}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-gray-500 font-medium flex-shrink-0">City</span>
+            <span className="font-bold text-gray-900 text-right truncate">{cityOnly}</span>
+          </div>
         </div>
-      </div>
 
-            <div className="px-3 pb-3">
-        <span
-          className="block w-full text-center text-[11px] font-bold py-1.5 rounded-lg border-2 transition-all"
-          style={{ color, borderColor: color, background: "transparent" }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = color;
-            e.currentTarget.style.color = "white";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.color = color;
-          }}
-        >
-          Contact Seller
-        </span>
+        {/* Products List */}
+        <div className="mt-2 mb-3">
+          <p className="text-[10.5px] text-gray-500 font-medium mb-0.5">Products</p>
+          <p
+            className="text-[11px] text-gray-800 leading-snug line-clamp-2 min-h-[30px]"
+            title={productsText}
+          >
+            {productsText}
+          </p>
+        </div>
+
+        {/* Bottom CTA Pill */}
+        <div className="mt-auto">
+          <span className="w-full py-2 px-3 rounded-full bg-[#f0640c] group-hover:bg-[#1e3a5f] text-white font-bold text-[12px] flex items-center justify-center gap-1 transition-colors shadow-xs">
+            <span>View Details</span>
+            <span aria-hidden="true">→</span>
+          </span>
+        </div>
       </div>
     </Link>
   );
