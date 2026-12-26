@@ -22,6 +22,88 @@ import {
 import { useIsLoggedIn } from "@/app/adminpanel/lib/auth";
 import { collection, getDocs, query, orderBy, limit, where, doc, getDoc, onSnapshot } from "firebase/firestore";
 import { useModal } from "@/context/ModalContext";
+import {
+  LayoutGrid,
+  Sprout,
+  Shirt,
+  Car,
+  Wrench,
+  Briefcase,
+  FlaskConical,
+  Monitor,
+  Building2,
+  Smartphone,
+  Zap,
+  BatteryCharging,
+  Leaf,
+  UtensilsCrossed,
+  Armchair,
+  Gift,
+  Flower2,
+  Home,
+  BedDouble,
+  Stethoscope,
+  Hotel,
+  Factory,
+  Gem,
+  Footprints,
+  Cog,
+  Mountain,
+  BookOpen,
+  Package,
+  Pill,
+  Pipette,
+  Cylinder,
+  Printer,
+  Microscope,
+  ShieldCheck,
+  Trophy,
+  Radio,
+  Scissors,
+  Gamepad2,
+  Truck,
+} from "lucide-react";
+
+const CATEGORY_ICON_MAP = {
+  "Agriculture": Sprout,
+  "Apparel & Fashion": Shirt,
+  "Automobile": Car,
+  "Brass Hardware & Components": Wrench,
+  "Business Services": Briefcase,
+  "Chemicals": FlaskConical,
+  "Computer Hardware & Software": Monitor,
+  "Construction & Real Estate": Building2,
+  "Consumer Electronics": Smartphone,
+  "Electronics & Electrical Supplies": Zap,
+  "Energy & Power": BatteryCharging,
+  "Environment & Pollution": Leaf,
+  "Food & Beverage": UtensilsCrossed,
+  "Furniture": Armchair,
+  "Gifts & Crafts": Gift,
+  "Health & Beauty": Flower2,
+  "Home Supplies": Home,
+  "Home Textiles & Furnishings": BedDouble,
+  "Hospital & Medical Supplies": Stethoscope,
+  "Hotel Supplies & Equipment": Hotel,
+  "Industrial Supplies": Factory,
+  "Jewelry & Gemstones": Gem,
+  "Leather & Leather Products": Footprints,
+  "Machinery": Cog,
+  "Mineral & Metals": Mountain,
+  "Office & School Supplies": BookOpen,
+  "Packaging & Paper": Package,
+  "Pharmaceuticals": Pill,
+  "Pipes, Tubes & Fittings": Cylinder,
+  "Plastics & Products": Pipette,
+  "Printing & Publishing": Printer,
+  "Scientific & Laboratory Instruments": Microscope,
+  "Security & Protection": ShieldCheck,
+  "Sports & Entertainment": Trophy,
+  "Telecommunications": Radio,
+  "Textiles & Fabrics": Scissors,
+  "Toys": Gamepad2,
+  "Transportation": Truck,
+};
 
 
 // SVG icon helpers
@@ -909,9 +991,27 @@ export default function KoopIndiaHomepage() {
       {/* Categories Filter */}
       <section className="bg-white py-6 px-4 sm:px-6 border-b border-gray-100">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-4">
-            <span className="text-[10px] font-black uppercase tracking-widest text-orange-500">BROWSE BY</span>
-            <h2 className="text-2xl font-black text-[#1e3a5f] mt-1 tracking-tight">Explore All Categories</h2>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-orange-500">BROWSE BY</span>
+              <h2 className="text-2xl font-black text-[#1e3a5f] mt-1 tracking-tight">Explore All Categories</h2>
+            </div>
+            {(catSel !== "All Categories" || subCatSel !== "All") && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-full">
+                  <span>{catSel}</span>
+                  {subCatSel !== "All" && <span className="text-orange-400">› {subCatSel}</span>}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => { setCatSel("All Categories"); setSubCatSel("All"); }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold bg-white hover:bg-red-50 text-gray-700 hover:text-red-600 border border-gray-200 hover:border-red-200 px-3 py-1.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span>×</span>
+                  <span>Clear Filter</span>
+                </button>
+              </div>
+            )}
           </div>
           
           <div className="relative">
@@ -933,35 +1033,82 @@ export default function KoopIndiaHomepage() {
               <ChevronRight2 />
             </button>
 
-            <div 
+            <div
               ref={catScrollRef}
-              className="flex gap-3 overflow-x-auto pb-4 px-6 sm:px-1 scrollbar-hide scroll-smooth" 
-              style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+              className="cat-cards-scroll flex gap-2 overflow-x-auto pt-1 pb-3 px-1 scroll-smooth"
             >
               <button
+                type="button"
                 onClick={() => { setCatSel("All Categories"); setSubCatSel("All"); }}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border whitespace-nowrap transition-all font-bold text-sm ${catSel === "All Categories" ? "border-orange-500 bg-orange-50 text-orange-600 shadow-sm shadow-orange-500/20" : "border-gray-200 bg-white text-gray-700 hover:border-orange-300 hover:bg-orange-50/50"}`}
+                className={`flex-shrink-0 w-[88px] sm:w-[98px] h-[94px] sm:h-[104px] rounded-xl px-1.5 pt-2.5 pb-2 flex flex-col items-center justify-start gap-1.5 transition-all cursor-pointer ${
+                  catSel === "All Categories"
+                    ? "bg-[#fff4ec] ring-2 ring-[#f97316] text-[#c2410c] shadow-sm shadow-orange-500/15"
+                    : "bg-[#f1f2f8] hover:bg-[#e7eaf4] text-[#1e293b]"
+                }`}
               >
-                <span>📁</span> All Categories
+                <span className={`w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-[0_2px_8px_rgba(15,36,71,0.06)] flex-shrink-0 ${catSel === "All Categories" ? "text-[#f97316]" : "text-[#475569]"}`}>
+                  <LayoutGrid size={17} strokeWidth={1.7} aria-hidden="true" />
+                </span>
+                <span className="text-[10px] sm:text-[10.5px] font-bold leading-tight text-center line-clamp-2">
+                  All Categories
+                </span>
               </button>
-              {CATEGORIES.map(cat => (
-                <button
-                  key={cat.label}
-                  onClick={() => { setCatSel(cat.label); setSubCatSel("All"); }}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border whitespace-nowrap transition-all font-bold text-sm ${catSel === cat.label ? "border-orange-500 bg-orange-50 text-orange-600 shadow-sm shadow-orange-500/20" : "border-gray-200 bg-white text-gray-700 hover:border-orange-300 hover:bg-orange-50/50"}`}
-                >
-                  <span>{cat.emoji}</span> {cat.label}
-                </button>
-              ))}
+              {CATEGORIES.map((cat) => {
+                const CatIcon = CATEGORY_ICON_MAP[cat.label] || Package;
+                const active = catSel === cat.label;
+                return (
+                  <button
+                    key={cat.label}
+                    type="button"
+                    onClick={() => {
+                      if (active) {
+                        setCatSel("All Categories");
+                        setSubCatSel("All");
+                      } else {
+                        setCatSel(cat.label);
+                        setSubCatSel("All");
+                      }
+                    }}
+                    className={`flex-shrink-0 w-[88px] sm:w-[98px] h-[94px] sm:h-[104px] rounded-xl px-1.5 pt-2.5 pb-2 flex flex-col items-center justify-start gap-1.5 transition-all cursor-pointer ${
+                      active
+                        ? "bg-[#fff4ec] ring-2 ring-[#f97316] text-[#c2410c] shadow-sm shadow-orange-500/15"
+                        : "bg-[#f1f2f8] hover:bg-[#e7eaf4] text-[#1e293b]"
+                    }`}
+                  >
+                    <span className={`w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-[0_2px_8px_rgba(15,36,71,0.06)] flex-shrink-0 ${active ? "text-[#f97316]" : "text-[#475569]"}`}>
+                      <CatIcon size={17} strokeWidth={1.7} aria-hidden="true" />
+                    </span>
+                    <span className="text-[10px] sm:text-[10.5px] font-bold leading-tight text-center line-clamp-2">
+                      {cat.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+            <style>{`
+              .cat-cards-scroll::-webkit-scrollbar { height: 7px; }
+              .cat-cards-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+              .cat-cards-scroll::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 9999px; }
+              .cat-cards-scroll::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+              .cat-cards-scroll { scrollbar-width: thin; scrollbar-color: #9ca3af #f1f5f9; }
+            `}</style>
           </div>
 
           {/* Subcategories Filter Bar */}
           {selectedCatData?.subs?.length > 0 && (
             <div className="mt-3 pt-3 border-t border-gray-100">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 mb-2">
-                {selectedCatData.emoji} {selectedCatData.label} Subcategories ({selectedCatData.subs.length})
-              </p>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
+                  {selectedCatData.emoji} {selectedCatData.label} Subcategories ({selectedCatData.subs.length})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { setCatSel("All Categories"); setSubCatSel("All"); }}
+                  className="text-[11px] font-bold text-red-500 hover:text-red-600 hover:underline cursor-pointer flex-shrink-0"
+                >
+                  × Clear Category
+                </button>
+              </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSubCatSel("All")}

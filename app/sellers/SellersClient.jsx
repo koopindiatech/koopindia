@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import MarketplaceHeader from "@/components/layout/MarketplaceHeader";
 import MarketplaceFooter from "@/components/layout/MarketplaceFooter";
@@ -104,6 +105,7 @@ export default function SellersClient({
   const [stateSel, setStateSel] = useState(initialState);
   const [citySel, setCitySel] = useState(initialCity);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [lookingFor, setLookingFor] = useState("Distributor");
 
   const isFiltered = Boolean(
     searchQuery.trim() ||
@@ -411,7 +413,8 @@ export default function SellersClient({
                 mobileFilterOpen ? "block" : "hidden lg:block"
               }`}
             >
-              <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-4 sticky top-24">
+              <div className="lg:sticky lg:top-24 space-y-5">
+              <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-4">
                 {/* Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <div className="flex items-center gap-2">
@@ -487,7 +490,7 @@ export default function SellersClient({
                 </div>
 
                 {/* Categories Scrollable Checkbox List */}
-                <div className="mt-1 max-h-[calc(100vh-19rem)] overflow-y-auto pr-1 space-y-0.5 text-xs">
+                <div className="mt-1 max-h-[340px] overflow-y-auto pr-1 space-y-0.5 text-xs">
                   {visibleCategories.map(cat => {
                     const isChecked = selectedCategories.includes(cat.label);
                     return (
@@ -520,6 +523,76 @@ export default function SellersClient({
                     </div>
                   )}
                 </div>
+              </div>
+
+              {/* Sidebar Opportunity Form / Banner Card */}
+              <div className="bg-[#fcf7f2] rounded-2xl border border-[#f2e4d5] p-5 shadow-xs">
+                <h3 className="font-black text-gray-900 text-[18px] leading-tight">
+                  What are you looking for?
+                </h3>
+                <p className="text-[13px] text-gray-500 mt-1 mb-4">
+                  Explore Opportunities!
+                </p>
+
+                <div className="space-y-2.5 mb-5">
+                  {["Distributor", "Franchise"].map((option) => {
+                    const active = lookingFor === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setLookingFor(option)}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-full border transition-all cursor-pointer text-left ${
+                          active
+                            ? "border-[#1e3a5f] bg-white shadow-2xs"
+                            : "border-transparent hover:border-gray-200/90 hover:bg-white/60"
+                        }`}
+                      >
+                        <span
+                          className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
+                            active
+                              ? "bg-[#2f357d] text-white"
+                              : "border-[1.5px] border-gray-400/80 text-gray-400"
+                          }`}
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 13l4 4L19 7" />
+                          </svg>
+                        </span>
+                        <span
+                          className={`text-[14px] ${
+                            active ? "font-semibold text-gray-900" : "font-medium text-gray-500"
+                          }`}
+                        >
+                          {option}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Link
+                  href={
+                    lookingFor === "Distributor"
+                      ? "/seller-buyer-registration"
+                      : "/startup-consulting/franchise-model"
+                  }
+                  className="block w-full text-center bg-[#f0640c] hover:bg-[#d95506] text-white font-bold text-[14px] py-3 px-5 rounded-full transition-colors shadow-md shadow-orange-500/20"
+                >
+                  {lookingFor === "Distributor"
+                    ? "Looking for Distributors"
+                    : "Looking for Franchise"}
+                </Link>
+              </div>
               </div>
             </aside>
 
@@ -585,7 +658,7 @@ export default function SellersClient({
               </div>
 
               {/* Sellers Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                 {loading || pageLoading ? (
                   [...Array(8)].map((_, i) => <Skeleton key={i} cls="h-56" />)
                 ) : displayedSellers.length > 0 ? (
