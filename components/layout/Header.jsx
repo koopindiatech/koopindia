@@ -92,15 +92,20 @@ const Header = ({ onOpenModal }) => {
 
   return (
     <>
-      <header className="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-sm shadow-md">
-        <div className="flex items-center justify-between gap-2 xl:gap-4 px-4 sm:px-6 py-3.5 sm:py-4">
-                    <Link href="/" className="z-[80] flex-shrink-0 text-2xl sm:text-3xl font-extrabold">
-            <span className="text-orange-500">koop</span>
-            <span className="text-slate-800">india</span>
-            <span className="text-orange-500">.</span>
+      <header className="fixed top-0 w-full z-50 bg-white border-b border-slate-200/70 shadow-[0_2px_16px_rgba(11,31,63,0.06)]">
+        <div className="flex items-center justify-between gap-2 xl:gap-4 px-4 sm:px-6 lg:px-8 py-2.5">
+                    <Link href="/" className="z-[80] flex-shrink-0 inline-block" aria-label="Koop India Home">
+            <img
+              src="/images/koopindia-logo-header.webp"
+              alt="Koop India - Launch. Scale. Lead."
+              width={520}
+              height={185}
+              decoding="async"
+              className="w-[125px] sm:w-[148px] h-auto object-contain"
+            />
           </Link>
 
-                    <nav className="hidden xl:flex items-center gap-0.5 text-[13.5px] font-bold text-gray-800">
+                    <nav className="hidden xl:flex items-center gap-1 text-[14px] font-bold tracking-[-0.01em] text-[#0b1f3f]">
             {navigationItems.map((item) => (
               <div
                 key={item.name}
@@ -110,10 +115,10 @@ const Header = ({ onOpenModal }) => {
               >
                 {item.dropdown ? (
                   <>
-                    <button className={`flex items-center cursor-pointer gap-1 px-3 py-2 rounded-lg transition-all whitespace-nowrap font-bold
-                      ${openDropdown === item.name ? "bg-gray-50 text-orange-500" : "hover:bg-gray-50 hover:text-orange-500"}`}>
+                    <button className={`flex items-center cursor-pointer gap-1.5 px-3.5 py-2 rounded-full transition-all duration-200 whitespace-nowrap font-bold
+                      ${openDropdown === item.name ? "bg-orange-50 text-[#F97316]" : "text-[#0b1f3f] hover:bg-orange-50/70 hover:text-[#F97316]"}`}>
                       {item.name}
-                      <ChevronDown size={13} className={`transition-transform duration-200 ${openDropdown === item.name ? "rotate-180 text-orange-500" : "text-gray-400"}`} />
+                      <ChevronDown size={13.5} strokeWidth={2.25} className={`transition-transform duration-200 ${openDropdown === item.name ? "rotate-180 text-[#F97316]" : "text-[#0b1f3f]/45"}`} />
                     </button>
 
                                         <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-1
@@ -135,7 +140,7 @@ const Header = ({ onOpenModal }) => {
                             key={sub.name}
                             href={sub.href}
                             onClick={() => setOpenDropdown(null)}
-                            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 font-bold hover:${item.light} hover:${item.accent} transition-all group`}
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-[#0b1f3f] font-semibold hover:${item.light} hover:${item.accent} transition-all group`}
                           >
                             <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-br ${item.color} text-white shadow-sm`}>
                               {sub.icon}
@@ -150,7 +155,7 @@ const Header = ({ onOpenModal }) => {
                 ) : (
                   <Link
                     href={item.href}
-                    className="px-3 py-2 rounded-lg hover:bg-gray-50 hover:text-orange-500 transition-colors whitespace-nowrap block font-bold"
+                    className="px-3.5 py-2 rounded-full text-[#0b1f3f] hover:bg-orange-50/70 hover:text-[#F97316] transition-all duration-200 whitespace-nowrap block font-bold"
                   >
                     {item.name}
                   </Link>
@@ -162,7 +167,7 @@ const Header = ({ onOpenModal }) => {
                     <div className="hidden xl:block flex-shrink-0">
             <button
               onClick={onOpenModal}
-              className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer px-5 py-2.5 rounded-lg font-bold text-sm transition-colors whitespace-nowrap shadow-md shadow-orange-500/20"
+              className="bg-gradient-to-r from-[#F97316] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white cursor-pointer px-6 py-2.5 rounded-full font-bold text-[13.5px] tracking-[0.01em] transition-all duration-200 whitespace-nowrap shadow-[0_6px_18px_rgba(249,115,22,0.28)] hover:shadow-[0_8px_22px_rgba(249,115,22,0.38)] hover:-translate-y-[1px]"
             >
               Free Consultation
             </button>
@@ -170,7 +175,7 @@ const Header = ({ onOpenModal }) => {
 
                     <button
             onClick={() => setIsOpen(true)}
-            className="xl:hidden p-2 rounded hover:bg-gray-100 active:bg-gray-200 transition-colors z-[80]"
+            className="xl:hidden p-2 rounded-lg text-[#0b1f3f] hover:bg-orange-50 hover:text-[#F97316] active:bg-orange-100 transition-colors z-[80]"
             aria-label="Open menu"
           >
             <Menu size={26} />
@@ -192,11 +197,16 @@ const Header = ({ onOpenModal }) => {
         shadow-2xl transform transition-transform duration-300 ease-out
         ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-                <div className="flex items-center justify-between px-5 py-4 border-b bg-gradient-to-r from-orange-50 to-white">
-          <Link href="/" onClick={closeMobileMenu} className="text-xl font-extrabold">
-            <span className="text-orange-500">koop</span>
-            <span className="text-slate-800">india</span>
-            <span className="text-orange-500">.</span>
+                <div className="flex items-center justify-between px-5 py-3 border-b bg-gradient-to-r from-orange-50 to-white">
+          <Link href="/" onClick={closeMobileMenu} className="inline-block" aria-label="Koop India Home">
+            <img
+              src="/images/koopindia-logo-header.webp"
+              alt="Koop India - Launch. Scale. Lead."
+              width={520}
+              height={185}
+              decoding="async"
+              className="w-[138px] h-auto object-contain"
+            />
           </Link>
           <button
             onClick={closeMobileMenu}

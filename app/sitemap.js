@@ -4,6 +4,8 @@ import { CITIES_LIST } from "@/lib/companyRegistrationCities";
 import { FSSAI_CITIES_LIST } from "@/lib/fssaiRegistrationCities";
 import { GST_CITIES_LIST } from "@/lib/gstRegistrationCities";
 import { TRADEMARK_CITIES_LIST } from "@/lib/trademarkRegistrationCities";
+import { WEBSITE_CITIES_LIST } from "@/lib/websiteDevelopmentCities";
+import { ISO_CITIES_LIST } from "@/lib/isoCertificationCities";
 import { getLiveSitemapEntries } from "@/lib/ssrUtils";
 
 export const revalidate = 86400;
@@ -73,6 +75,20 @@ export default async function sitemap() {
 
   const trademarkCityEntries = TRADEMARK_CITIES_LIST.map((c) => ({
     url: `${baseUrl}/trademark-registration/${c.slug}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  const websiteCityEntries = WEBSITE_CITIES_LIST.map((c) => ({
+    url: `${baseUrl}/website-development/${c.slug}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  const isoCityEntries = ISO_CITIES_LIST.map((c) => ({
+    url: `${baseUrl}/iso-certification/${c.slug}`,
     lastModified,
     changeFrequency: "weekly",
     priority: 0.85,
@@ -268,6 +284,8 @@ export default async function sitemap() {
     ...fssaiCityEntries,
     ...gstCityEntries,
     ...trademarkCityEntries,
+    ...websiteCityEntries,
+    ...isoCityEntries,
     ...sellerEntries,
     ...blogEntries,
   ];

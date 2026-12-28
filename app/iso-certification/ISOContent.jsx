@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   CheckCircle,
   ArrowRight,
@@ -28,6 +29,7 @@ import {
 
 import EnquiryModal from "@/components/forms/EnquiryForm";
 import { useModal } from "@/context/ModalContext";
+import { ISO_CITIES_LIST } from "@/lib/isoCertificationCities";
 
 const faqs = [
   {
@@ -287,7 +289,7 @@ export default function ISOContent() {
               <div className="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/20 rounded-full px-4 py-1.5 mb-6">
                 <Star className="w-3.5 h-3.5 text-[#F97316]" />
                 <span className="text-xs text-orange-300 font-medium tracking-wide uppercase">
-                  India's Trusted ISO Consultant
+                  India&apos;s Trusted ISO Consultant
                 </span>
               </div>
 
@@ -579,7 +581,7 @@ export default function ISOContent() {
             <p className="text-sm text-green-800">
               <strong>Koop India handles the heavy lifting.</strong> Our
               consultants prepare, review, and format all documentation as per
-              ISO standards. Even if you don't have all documents ready, we
+              ISO standards. Even if you don&apos;t have all documents ready, we
               guide you step-by-step.
             </p>
           </div>
@@ -732,8 +734,8 @@ export default function ISOContent() {
             Why Choose <span className="text-[#F97316]">Koop India</span>?
           </h2>
           <p className="text-gray-500 text-sm max-w-2xl mx-auto mb-10">
-            We've helped 5,000+ businesses across India get ISO certified.
-            Here's what sets us apart.
+            We&apos;ve helped 5,000+ businesses across India get ISO certified.
+            Here&apos;s what sets us apart.
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -809,6 +811,38 @@ export default function ISOContent() {
         </div>
       </section>
 
+      {/* ISO Certification Across Major Indian Cities */}
+      <section className="py-12 px-5 bg-slate-50 border-b border-slate-200">
+        <div className="max-w-5xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 bg-orange-50 text-orange-600 rounded-full px-4 py-1.5 mb-4 text-xs font-semibold uppercase tracking-wide border border-orange-100">
+            Pan-India Advisory
+          </div>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-[#141D32] mb-3">
+            ISO Certification Services in{" "}
+            <span className="text-[#F97316]">Major Indian Cities</span>
+          </h2>
+          <p className="text-gray-500 text-sm max-w-2xl mx-auto leading-relaxed mb-6">
+            Explore city-specific ISO 9001, 27001, 14001, 45001, and 22000 audit guidance tailored to local industrial belts, IT corridors, and state tender requirements.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border bg-[#F97316] text-white border-[#F97316]">
+              <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse inline-block" />
+              Delhi NCR Hub
+            </span>
+            {ISO_CITIES_LIST.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/iso-certification/${c.slug}`}
+                prefetch={false}
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all bg-white text-slate-700 border-slate-200 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-600"
+              >
+                ISO Certification in {c.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Frequently Asked Questions */}
       <section className="py-14 px-5">
         <div className="max-w-4xl mx-auto">
@@ -822,7 +856,7 @@ export default function ISOContent() {
             </h2>
             <p className="text-gray-500 text-sm">
               Everything you need to know about ISO Certification in India.
-              Can't find your answer?{" "}
+              Can&apos;t find your answer?{" "}
               <button
                 onClick={onOpenModal}
                 className="text-[#F97316] underline font-medium"

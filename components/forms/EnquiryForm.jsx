@@ -3,7 +3,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { addEnquiry } from "@/lib/enquiryService";
 import { usePathname } from "next/navigation";
-import { useSpamShield, HoneypotField, HumanMathCheck } from "@/components/forms/SpamShieldFields";
+import { useSpamShield, HoneypotField } from "@/components/forms/SpamShieldFields";
 
 export default function EnquiryModal({ isOpen, onClose }) {
   const [form, setForm] = useState({
@@ -18,7 +18,7 @@ export default function EnquiryModal({ isOpen, onClose }) {
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const pathname = usePathname();
-  const shield = useSpamShield({ requireMath: true });
+  const shield = useSpamShield({ requireMath: false });
 
   if (pathname === "/services") return null;
   if (!isOpen) return null;
@@ -230,8 +230,6 @@ export default function EnquiryModal({ isOpen, onClose }) {
               <option value="ISO Certification">ISO Certification</option>
               <option value="Other Services">Other Services</option>
             </select>
-
-            <HumanMathCheck shield={shield} compact />
 
             <button
               type="submit"

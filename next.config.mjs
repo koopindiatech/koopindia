@@ -263,6 +263,76 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/website-development/bangalore",
+        destination: "/website-development/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/website-development/gurgaon",
+        destination: "/website-development/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/website-development/delhi",
+        destination: "/website-development",
+        permanent: true,
+      },
+      {
+        source: "/website-development-in-delhi",
+        destination: "/website-development",
+        permanent: true,
+      },
+      {
+        source: "/website-development-in-bangalore",
+        destination: "/website-development/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/website-development-in-gurgaon",
+        destination: "/website-development/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/website-development-in-:city",
+        destination: "/website-development/:city",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification/bangalore",
+        destination: "/iso-certification/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification/gurgaon",
+        destination: "/iso-certification/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification/delhi",
+        destination: "/iso-certification",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification-in-delhi",
+        destination: "/iso-certification",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification-in-bangalore",
+        destination: "/iso-certification/bengaluru",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification-in-gurgaon",
+        destination: "/iso-certification/gurugram",
+        permanent: true,
+      },
+      {
+        source: "/iso-certification-in-:city",
+        destination: "/iso-certification/:city",
+        permanent: true,
+      },
+      {
         source: "/sellers/:slug",
         destination: "/:slug",
         permanent: true,
