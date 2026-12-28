@@ -13,23 +13,22 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   metadataBase: new URL("https://www.koopindia.com"),
-  title: "Koop India — B2B Marketplace & Business Services India",
+  title: "Koop India — Business Setup, Compliance & Digital Growth Solutions",
   description:
-    "Koop India is India's B2B marketplace connecting manufacturers, suppliers, buyers & distributors. GST Registration, Trademark, FSSAI, Website Development, SEO & Distributor Appointment services — all in one place.",
+    "Complete business setup, compliance & digital growth solutions in India. Trademark Filing, GST Registration, Company Registration, FSSAI License, ISO Certification, Website Development, Mobile App & CRM-ERP Software, Business Consulting & Digital Marketing.",
   keywords: [
-    "B2B marketplace India",
-    "appoint distributors India",
-    "distributor appointment service",
-    "find distributors India",
+    "company registration India",
     "GST registration India",
-    "trademark registration India",
-    "FMCG distributor India",
-    "manufacturer supplier India",
-    "MSME B2B platform",
-    "seller buyer platform India",
+    "trademark filing India",
+    "FSSAI license India",
+    "ISO certification India",
+    "website development India",
+    "mobile app development India",
+    "CRM ERP software development",
+    "business consulting India",
+    "digital marketing India",
     "startup services India",
-    "business registration India",
-    "distribution network India",
+    "business compliance India",
     "koopindia",
   ],
   authors: [{ name: "Koop India", url: "https://www.koopindia.com" }],
@@ -51,24 +50,24 @@ export const metadata = {
     locale: "en_IN",
     url: "https://www.koopindia.com",
     siteName: "Koop India",
-    title: "Koop India — B2B Marketplace & Business Services India",
+    title: "Koop India — Business Setup, Compliance & Digital Growth Solutions",
     description:
-      "India's B2B marketplace connecting manufacturers, suppliers, buyers & distributors. GST, Trademark, FSSAI, Distributor Appointment & more.",
+      "Trademark Filing, GST Registration, Company Registration, FSSAI License, ISO Certification, Website & App Development, CRM-ERP Software, Business Consulting & Digital Marketing.",
     images: [
       {
-        url: "https://www.koopindia.com/home-og.png",
+        url: "https://www.koopindia.com/home-services-og.jpg",
         width: 1200,
         height: 630,
-        alt: "Koop India — B2B Marketplace & Business Services India",
+        alt: "Koop India — Complete Business Setup, Compliance & Digital Growth Solutions",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Koop India — B2B Marketplace & Business Services India",
+    title: "Koop India — Business Setup, Compliance & Digital Growth Solutions",
     description:
-      "India's B2B marketplace connecting manufacturers, suppliers, buyers & distributors. GST, Trademark, FSSAI, Distributor Appointment & more.",
-    images: ["https://www.koopindia.com/home-og.png"],
+      "Trademark Filing, GST Registration, Company Registration, FSSAI License, ISO Certification, Website & App Development, CRM-ERP Software, Business Consulting & Digital Marketing.",
+    images: ["https://www.koopindia.com/home-services-og.jpg"],
     creator: "@koopindia",
   },
   robots: {
@@ -164,7 +163,7 @@ export default function RootLayout({ children }) {
               url: "https://www.koopindia.com",
               logo: "https://www.koopindia.com/koopindia-logo.png",
               description:
-                "India's B2B marketplace and business services platform connecting manufacturers, suppliers, buyers and distributors. Expert GST Registration, Trademark, Distributor Appointment, Website Development and more.",
+                "Complete business setup, compliance and digital growth solutions in India. Trademark Filing, GST Registration, Company Registration, FSSAI License, ISO Certification, Website & App Development, CRM-ERP Software, Business Consulting and Digital Marketing.",
               foundingDate: "2021",
               areaServed: "IN",
               contactPoint: [
