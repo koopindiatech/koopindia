@@ -89,7 +89,14 @@ export default function RootLayout({ children }) {
       <head>
         <meta
           httpEquiv="Content-Security-Policy"
-          content="script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google-analytics.com https://news.google.com https://apis.google.com; img-src 'self' data: blob: https://www.facebook.com https://www.googletagmanager.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://images.unsplash.com https://*.gstatic.com https://news.google.com;"
+          content="script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google-analytics.com https://news.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.adtrafficquality.google; img-src 'self' data: blob: https://www.facebook.com https://www.googletagmanager.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://images.unsplash.com https://*.gstatic.com https://news.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google;"
+        />
+
+        {/* Google AdSense */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8875907126326465"
+          crossOrigin="anonymous"
         />
         
                 <Script id="gtm-script" strategy="afterInteractive">
