@@ -4,7 +4,7 @@
 @plugin "@tailwindcss/typography";
 
 body {
-  padding-top: 68px; /* Header height */
+  padding-top: 0;
 }
 
 :root {
@@ -56,5 +56,20 @@ body {
 }
 .animate-bounce-slow {
   animation: bounce-slow 3s ease-in-out infinite;
+}
+
+@keyframes koop-ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-koop-ticker {
+  display: flex;
+  width: max-content;
+  animation: koop-ticker 38s linear infinite;
+}
+
+.animate-koop-ticker:hover {
+  animation-play-state: paused;
 }
 

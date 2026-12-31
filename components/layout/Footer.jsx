@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
-import { Lightbulb, Mail, MapPin, Phone, ArrowRight } from "lucide-react";
+import { Lightbulb, Mail, MapPin, Phone } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -230,16 +230,6 @@ const Footer = ({ onOpenModal }) => {
                 providing expert consultation and end-to-end support for
                 registration, compliance, and growth.
               </p>
-
-              <div className="mt-6 flex justify-center lg:justify-start">
-                <Link
-                  href="/brand-connect"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/85 bg-[#04132b]/55 backdrop-blur-xs hover:bg-[#F97316] text-[#fb923c] hover:text-white font-bold text-[13px] px-5 py-2.5 transition-all shadow-[0_0_20px_rgba(249,115,22,0.18)]"
-                >
-                  <span>Explore Brand Connect</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
             </div>
 
             {/* RIGHT SPLIT: 4 Crisp Columns with Hairline Vertical Dividers */}

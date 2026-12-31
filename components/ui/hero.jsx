@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   TrendingUp,
   Briefcase,
+  Building2,
   FileCheck2,
   Compass,
   Play,
@@ -57,6 +58,20 @@ const HERO_SLIDES = [
     imageAlt: "GST, Company Registration, FSSAI and Trademark compliance documents folder",
     imageWidth: 943,
     imageHeight: 724,
+    quickLinks: [
+      {
+        title: "Company Registration",
+        desc: "Pvt Ltd, LLP & startup setup",
+        href: "/documentation-compliance/company-registration-services",
+        Icon: Building2,
+      },
+      {
+        title: "GST Registration",
+        desc: "GSTIN, returns & compliance",
+        href: "/gst-registration",
+        Icon: FileCheck2,
+      },
+    ],
   },
   {
     id: "web-app-crm",
@@ -85,6 +100,20 @@ const HERO_SLIDES = [
     imageAlt: "CRM dashboard laptop, mobile app smartphone, APP badge, code icon and brand color swatches",
     imageWidth: 997,
     imageHeight: 647,
+    quickLinks: [
+      {
+        title: "Website Development",
+        desc: "Business sites & online stores",
+        href: "/website-development",
+        Icon: Code2,
+      },
+      {
+        title: "CRM Development",
+        desc: "Lead pipelines & sales tracking",
+        href: "/crm-development",
+        Icon: Database,
+      },
+    ],
   },
   {
     id: "marketing-growth",
@@ -113,6 +142,20 @@ const HERO_SLIDES = [
     imageAlt: "Social media marketing smartphone post, Campaign Reach analytics, Search performance card, reel, heart, comment and share icons",
     imageWidth: 870,
     imageHeight: 738,
+    quickLinks: [
+      {
+        title: "SEO Services",
+        desc: "Search visibility & organic traffic",
+        href: "/seo-services",
+        Icon: Search,
+      },
+      {
+        title: "Social Media Marketing",
+        desc: "Content, reels & Meta ads",
+        href: "/social-media-marketing",
+        Icon: Share2,
+      },
+    ],
   },
 ];
 
@@ -466,57 +509,35 @@ const HeroSection = ({ onOpenModal }) => {
                           />
                         </motion.div>
 
-                        {/* Floating Quick Services Strip */}
+                        {/* Floating Quick Services Strip (tailored per slide) */}
                         <div className="w-full max-w-[600px] mt-2 relative z-10 bg-white border border-slate-200/80 rounded-2xl shadow-[0_12px_32px_rgba(11,34,66,0.06)] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 overflow-hidden">
-                          <Link
-                            href="/website-development"
-                            className="group flex items-center gap-3 px-5 py-4 hover:bg-[#FFF9F4] transition-colors"
-                          >
-                            <span className="w-9 h-9 rounded-lg bg-[#FFF2E8] flex items-center justify-center flex-shrink-0 text-[#EA6A12]">
-                              <Code2
-                                className="w-[18px] h-[18px]"
-                                strokeWidth={2}
+                          {slide.quickLinks.map(({ title, desc, href, Icon }) => (
+                            <Link
+                              key={title}
+                              href={href}
+                              className="group flex items-center gap-3 px-5 py-4 hover:bg-[#FFF9F4] transition-colors"
+                            >
+                              <span className="w-9 h-9 rounded-lg bg-[#FFF2E8] flex items-center justify-center flex-shrink-0 text-[#EA6A12]">
+                                <Icon
+                                  className="w-[18px] h-[18px]"
+                                  strokeWidth={2}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-[13.5px] font-bold text-[#0B2242] group-hover:text-[#EA6A12] transition-colors leading-tight">
+                                  {title}
+                                </p>
+                                <p className="text-[11.5px] text-[#64748B] leading-tight mt-0.5 truncate">
+                                  {desc}
+                                </p>
+                              </div>
+                              <ArrowUpRight
+                                className="w-4 h-4 text-[#64748B] group-hover:text-[#EA6A12] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 ml-auto"
                                 aria-hidden="true"
                               />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-[13.5px] font-bold text-[#0B2242] group-hover:text-[#EA6A12] transition-colors leading-tight">
-                                Website Development
-                              </p>
-                              <p className="text-[11.5px] text-[#64748B] leading-tight mt-0.5 truncate">
-                                Business sites &amp; online stores
-                              </p>
-                            </div>
-                            <ArrowUpRight
-                              className="w-4 h-4 text-[#64748B] group-hover:text-[#EA6A12] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 ml-auto"
-                              aria-hidden="true"
-                            />
-                          </Link>
-
-                          <Link
-                            href="/seo-services"
-                            className="group flex items-center gap-3 px-5 py-4 hover:bg-[#FFF9F4] transition-colors"
-                          >
-                            <span className="w-9 h-9 rounded-lg bg-[#FFF2E8] flex items-center justify-center flex-shrink-0 text-[#EA6A12]">
-                              <Search
-                                className="w-[18px] h-[18px]"
-                                strokeWidth={2}
-                                aria-hidden="true"
-                              />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-[13.5px] font-bold text-[#0B2242] group-hover:text-[#EA6A12] transition-colors leading-tight">
-                                SEO Services
-                              </p>
-                              <p className="text-[11.5px] text-[#64748B] leading-tight mt-0.5 truncate">
-                                Search visibility &amp; organic traffic
-                              </p>
-                            </div>
-                            <ArrowUpRight
-                              className="w-4 h-4 text-[#64748B] group-hover:text-[#EA6A12] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 ml-auto"
-                              aria-hidden="true"
-                            />
-                          </Link>
+                            </Link>
+                          ))}
                         </div>
                       </div>
                     </div>
