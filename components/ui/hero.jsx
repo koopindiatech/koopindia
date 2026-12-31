@@ -8,18 +8,133 @@ import {
   Star,
   Share2,
   Database,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Code2,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+  Briefcase,
+  FileCheck2,
+  Compass,
+  Play,
+  Pause,
 } from "lucide-react";
 import Link from "next/link";
 import Footer from "../layout/Footer";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import HomeMarketSection, { HomeLatestSellers, HomeLatestBuyers } from "./HomeMarketSection";
+
+const HERO_SLIDES = [
+  {
+    id: "compliance",
+    tabLabel: "Startup & Compliance",
+    tabIcon: "shield",
+    eyebrow: "Business Registration & Compliance",
+    titleLine1: "Start your business.",
+    titleLine2: "Stay compliant.",
+    description:
+      "Starting a company in India? Koop India helps you choose a business structure, prepare the paperwork and keep track of registrations and filings as you grow.",
+    points: [
+      {
+        title: "Company & Startup India registration",
+        desc: "Prepare incorporation documents and check eligibility for startup recognition.",
+      },
+      {
+        title: "GST filing & FSSAI licensing",
+        desc: "Get help with GST registration, returns and food business licences.",
+      },
+      {
+        title: "Trademark & ISO support",
+        desc: "File a trademark application and prepare for an ISO certification audit.",
+      },
+    ],
+    image: "/images/home-compliance-hero.webp?v=2",
+    imageAlt: "GST, Company Registration, FSSAI and Trademark compliance documents folder",
+    imageWidth: 943,
+    imageHeight: 724,
+  },
+  {
+    id: "web-app-crm",
+    tabLabel: "Websites, App & CRM",
+    tabIcon: "code",
+    eyebrow: "Website Design, App & CRM Development",
+    titleLine1: "Connect your website",
+    titleLine2: "to your sales team.",
+    description:
+      "When someone requests a quote on your website or mobile app, your CRM can assign the enquiry, remind the right person to follow up and track the deal through to a sale.",
+    points: [
+      {
+        title: "Website & mobile app development",
+        desc: "Showcase your services, launch Android/iOS apps or sell products online.",
+      },
+      {
+        title: "Custom CRM development",
+        desc: "Assign leads, automate reminders and track deals in one place.",
+      },
+      {
+        title: "Graphic & logo design",
+        desc: "Build a recognisable brand across your website, app, ads and sales material.",
+      },
+    ],
+    image: "/images/home-web-app-crm-hero.webp?v=1",
+    imageAlt: "CRM dashboard laptop, mobile app smartphone, APP badge, code icon and brand color swatches",
+    imageWidth: 997,
+    imageHeight: 647,
+  },
+  {
+    id: "marketing-growth",
+    tabLabel: "Marketing & Growth",
+    tabIcon: "trending",
+    eyebrow: "SEO, Social Media & Business Consulting",
+    titleLine1: "Accelerate visibility.",
+    titleLine2: "Drive qualified growth.",
+    description:
+      "Find out what your customers search for, build pages that answer their questions and use social campaigns to bring interested buyers back to your website.",
+    points: [
+      {
+        title: "Search engine optimisation (SEO)",
+        desc: "Make your service pages easier to find when customers search on Google.",
+      },
+      {
+        title: "Social media marketing",
+        desc: "Reach potential buyers with original posts and targeted Meta ads.",
+      },
+      {
+        title: "Business consulting",
+        desc: "Review pricing, margins and distribution options before entering a new market.",
+      },
+    ],
+    image: "/images/home-marketing-growth-hero.webp?v=1",
+    imageAlt: "Social media marketing smartphone post, Campaign Reach analytics, Search performance card, reel, heart, comment and share icons",
+    imageWidth: 870,
+    imageHeight: 738,
+  },
+];
 
 const HeroSection = ({ onOpenModal }) => {
   const [showAllServices, setShowAllServices] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
   const carouselRef = useRef(null);
+
+  useEffect(() => {
+    if (!isPlaying || isHovered) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [isPlaying, isHovered]);
+
+  const goPrevSlide = () =>
+    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const goNextSlide = () =>
+    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
 
   const scrollLeft = () => {
     carouselRef.current.scrollBy({ left: -300, behavior: "smooth" });
@@ -148,53 +263,6 @@ const HeroSection = ({ onOpenModal }) => {
     },
   ];
 
-  const slides = [
-    {
-      title: "Empowering Businesses to",
-      highlight: "Start, Grow & Succeed",
-      desc: "Koop India helps GST Registration, Trademark, FSSAI & Complete Business Solutions — all in one place.",
-      img: "/dash-image2.png",
-      bg: "/bg-image1.png",
-      icons: [
-        { label: "Launch", icon: <Rocket size={20} /> },
-        { label: "Grow", icon: <Target size={20} /> },
-        { label: "Scale", icon: <Zap size={20} /> },
-      ],
-    },
-    {
-      title: "Custom Solutions for",
-      highlight: "Website & CRM Development",
-      desc: "Automate your sales and operations with our custom CRM tools and high-performance business websites.",
-      img: "/website-banner.png", // CRM specific image
-      bg: "/bg-image1.png",
-      icons: [
-        { label: "Design", icon: <Share2 size={20} /> },
-        { label: "Develop", icon: <Database size={20} /> },
-        { label: "Automate", icon: <Zap size={20} /> },
-      ],
-    },
-    {
-      title: "Scale Your Buyer with",
-      highlight: "Social Media Marketing",
-      desc: "Get more leads and better reach with targeted Meta Ads, Google Ads, and creative content strategies.",
-      img: "/dash-image4.png", // Marketing specific image
-      bg: "/bg-image1.png",
-      icons: [
-        { label: "Viral", icon: <Rocket size={20} /> },
-        { label: "Ads", icon: <Target size={20} /> },
-        { label: "Leads", icon: <Zap size={20} /> },
-      ],
-    },
-  ];
-
-  // Auto-scroll logic (Har 5 second mein change hoga)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveTab((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, []);
-
   const allReviews = [...reviews, ...reviews];
 
   return (
@@ -286,178 +354,474 @@ const HeroSection = ({ onOpenModal }) => {
         </div>
       </section> */}
 
-      <div className="relative overflow-hidden bg-[#0a1128]">
-        <AnimatePresence mode="wait">
-          <motion.section
-            key={activeTab}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
-            className="px-6 md:px-10 lg:px-16 py-0 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] items-center gap-0 min-h-[600px] bg-cover bg-center relative"
-            style={{
-              backgroundImage: `url(${slides[activeTab].bg})`,
-            }}
+      <section
+        className="relative bg-[#FFFCF7] text-[#0B2242] overflow-hidden"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-0 w-[420px] h-[420px] rounded-full bg-[#F97316]/[0.05] blur-3xl"
+        />
+
+        {/* Sliding Track */}
+        <div className="relative overflow-hidden">
+          <div
+            className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(-${activeSlide * 100}%)` }}
           >
+            {HERO_SLIDES.map((slide, idx) => {
+              const HeadingTag = idx === 0 ? "h1" : "h2";
+              return (
+                <div key={slide.id} className="w-full flex-shrink-0">
+                  <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 lg:pt-12 pb-8 sm:pb-10 lg:min-h-[545px] flex items-center">
+                    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+                      {/* Left Copy Column */}
+                      <div className="lg:col-span-5">
+                        <div className="inline-flex items-center gap-3 mb-4">
+                          <span
+                            className="w-7 h-[1.5px] bg-[#C87433] flex-shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#9E5B24]">
+                            {slide.eyebrow}
+                          </span>
+                        </div>
+
+                        <HeadingTag className="text-[32px] sm:text-[40px] lg:text-[42px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#0B2242]">
+                          {slide.titleLine1}
+                          <br />
+                          <span className="text-[#EA6A12]">{slide.titleLine2}</span>
+                        </HeadingTag>
+
+                        <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.6] text-[#475569] max-w-[490px]">
+                          {slide.description}
+                        </p>
+
+                        <ul className="mt-7 space-y-4">
+                          {slide.points.map((pt) => (
+                            <li key={pt.title} className="flex items-start gap-3.5">
+                              <span className="mt-0.5 w-5 h-5 rounded-full bg-[#FEF0E4] flex items-center justify-center flex-shrink-0">
+                                <Check
+                                  className="w-3 h-3 text-[#EA6A12]"
+                                  strokeWidth={3}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <div>
+                                <p className="text-[14.5px] font-bold text-[#0B2242] leading-snug">
+                                  {pt.title}
+                                </p>
+                                <p className="text-[13px] text-[#64748B] leading-snug mt-0.5">
+                                  {pt.desc}
+                                </p>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
+                          <button
+                            type="button"
+                            onClick={onOpenModal}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#EA6A12] hover:bg-[#d85c08] text-white font-bold text-[14.5px] px-7 py-3.5 rounded-lg shadow-[0_6px_18px_rgba(234,106,18,0.24)] hover:shadow-[0_8px_22px_rgba(234,106,18,0.34)] transition-all duration-200 cursor-pointer"
+                          >
+                            <span>Talk to an Expert</span>
+                            <ArrowRight
+                              className="w-4 h-4"
+                              strokeWidth={2.4}
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          <Link
+                            href="/services"
+                            className="w-full sm:w-auto inline-flex items-center justify-center bg-white hover:bg-slate-50 border border-[#CBD5E1] hover:border-[#94A3B8] text-[#0B2242] font-bold text-[14.5px] px-7 py-3.5 rounded-lg transition-all duration-200"
+                          >
+                            Explore Services
+                          </Link>
+                        </div>
+                      </div>
+
+                      {/* Right Visual Column */}
+                      <div className="lg:col-span-7 flex flex-col items-center lg:items-end">
+                        <motion.div
+                          className="w-full max-w-[600px] lg:h-[400px] flex items-end justify-center"
+                          animate={activeSlide === idx ? { y: [0, -6, 0] } : { y: 0 }}
+                          transition={
+                            activeSlide === idx
+                              ? { duration: 4.8, repeat: Infinity, ease: "easeInOut" }
+                              : { duration: 0.3 }
+                          }
+                        >
+                          <img
+                            src={slide.image}
+                            alt={slide.imageAlt}
+                            width={slide.imageWidth}
+                            height={slide.imageHeight}
+                            fetchPriority={idx === 0 ? "high" : "auto"}
+                            loading={idx === 0 ? "eager" : "lazy"}
+                            decoding="async"
+                            className="w-full h-auto lg:max-h-[400px] object-contain select-none mix-blend-multiply"
+                          />
+                        </motion.div>
+
+                        {/* Floating Quick Services Strip */}
+                        <div className="w-full max-w-[600px] mt-2 relative z-10 bg-white border border-slate-200/80 rounded-2xl shadow-[0_12px_32px_rgba(11,34,66,0.06)] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 overflow-hidden">
+                          <Link
+                            href="/website-development"
+                            className="group flex items-center gap-3 px-5 py-4 hover:bg-[#FFF9F4] transition-colors"
+                          >
+                            <span className="w-9 h-9 rounded-lg bg-[#FFF2E8] flex items-center justify-center flex-shrink-0 text-[#EA6A12]">
+                              <Code2
+                                className="w-[18px] h-[18px]"
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-[13.5px] font-bold text-[#0B2242] group-hover:text-[#EA6A12] transition-colors leading-tight">
+                                Website Development
+                              </p>
+                              <p className="text-[11.5px] text-[#64748B] leading-tight mt-0.5 truncate">
+                                Business sites &amp; online stores
+                              </p>
+                            </div>
+                            <ArrowUpRight
+                              className="w-4 h-4 text-[#64748B] group-hover:text-[#EA6A12] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 ml-auto"
+                              aria-hidden="true"
+                            />
+                          </Link>
+
+                          <Link
+                            href="/seo-services"
+                            className="group flex items-center gap-3 px-5 py-4 hover:bg-[#FFF9F4] transition-colors"
+                          >
+                            <span className="w-9 h-9 rounded-lg bg-[#FFF2E8] flex items-center justify-center flex-shrink-0 text-[#EA6A12]">
+                              <Search
+                                className="w-[18px] h-[18px]"
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-[13.5px] font-bold text-[#0B2242] group-hover:text-[#EA6A12] transition-colors leading-tight">
+                                SEO Services
+                              </p>
+                              <p className="text-[11.5px] text-[#64748B] leading-tight mt-0.5 truncate">
+                                Search visibility &amp; organic traffic
+                              </p>
+                            </div>
+                            <ArrowUpRight
+                              className="w-4 h-4 text-[#64748B] group-hover:text-[#EA6A12] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 ml-auto"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom Midnight-Navy Slide Control Bar */}
+        <div className="bg-[#0B2242] text-white border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 flex flex-col md:flex-row md:items-center md:justify-between md:gap-4">
+            {/* Slide Selector Tabs */}
+            <div className="flex items-stretch gap-5 sm:gap-9 overflow-x-auto no-scrollbar w-full md:w-auto">
+              {HERO_SLIDES.map((slide, idx) => {
+                const isActive = activeSlide === idx;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => setActiveSlide(idx)}
+                    aria-pressed={isActive}
+                    className={`relative flex items-center gap-2.5 py-4 sm:py-5 pr-2 text-xs sm:text-[14px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      isActive ? "text-white font-bold" : "text-slate-300/75 hover:text-white"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-0 left-0 right-0 h-[3px] rounded-b-full transition-all duration-300 ${
+                        isActive ? "bg-[#EA6A12] opacity-100" : "bg-transparent opacity-0"
+                      }`}
+                    />
+                    {slide.tabIcon === "shield" ? (
+                      <ShieldCheck
+                        className={`w-4 h-4 flex-shrink-0 ${
+                          isActive ? "text-[#EA6A12]" : "text-slate-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    ) : slide.tabIcon === "code" ? (
+                      <Code2
+                        className={`w-4 h-4 flex-shrink-0 ${
+                          isActive ? "text-[#EA6A12]" : "text-slate-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <TrendingUp
+                        className={`w-4 h-4 flex-shrink-0 ${
+                          isActive ? "text-[#EA6A12]" : "text-slate-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{slide.tabLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Arrow & Play/Pause Controls */}
+            <div className="flex items-center justify-between md:justify-end gap-2.5 py-2.5 md:py-0 border-t border-white/10 md:border-t-0 w-full md:w-auto flex-shrink-0">
+              <span className="text-[11px] font-semibold text-slate-300/75 md:hidden">
+                {activeSlide + 1} / {HERO_SLIDES.length}
+              </span>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={goPrevSlide}
+                  aria-label="Previous slide"
+                  className="w-8 h-8 rounded-full border border-white/25 hover:border-white/60 hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+                  className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer"
+                >
+                  {isPlaying ? (
+                    <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={goNextSlide}
+                  aria-label="Next slide"
+                  className="w-8 h-8 rounded-full border border-white/25 hover:border-white/60 hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="relative py-16 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-10 bg-white border-b border-slate-100 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 w-[460px] h-[360px] rounded-full bg-[#EA6A12]/[0.05] blur-3xl"
+        />
+        <div className="relative max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Editorial Column */}
             <motion.div
-              initial={{ x: -50, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="animate-fadeIn z-10 py-10"
+              className="lg:col-span-6"
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6">
-                <span className="flex h-2 w-2 rounded-full bg-[#F97316] animate-pulse"></span>
-                <span className="text-xs font-medium text-gray-200 tracking-wider uppercase">
-                  {activeTab === 0
-                    ? "Global Certification Partner"
-                    : activeTab === 1
-                      ? "Next-Gen Tech Solutions"
-                      : "Digital Growth Experts"}
+              <div className="inline-flex items-center gap-3 mb-4">
+                <span className="w-7 h-[1.5px] bg-[#C87433] flex-shrink-0" aria-hidden="true" />
+                <span className="text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#9E5B24]">
+                  About Koop India
                 </span>
               </div>
 
-              <h1 className="text-3xl md:text-4xl lg:text-[42px] font-extrabold leading-[1.15] mb-4 tracking-tight">
-                {slides[activeTab].title} <br />
-                <span className="text-[#F97316]">
-                  {slides[activeTab].highlight}
-                </span>
-              </h1>
+              <h2 className="text-[30px] sm:text-[36px] lg:text-[40px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[#0B2242]">
+                Your Complete{" "}
+                <span className="text-[#EA6A12]">Business Growth</span> Partner
+              </h2>
 
-              <p className="text-sm md:text-base text-gray-200 mb-6 max-w-2xl leading-relaxed opacity-90">
-                {slides[activeTab].desc}
+              <p className="mt-4 text-[15px] sm:text-[16px] text-[#475569] leading-[1.65] max-w-[540px]">
+                Koop India is your one-stop solution to start, manage, and scale with
+                confidence. From company registration and legal compliance to websites,
+                apps, and digital marketing—whether you&apos;re a startup or an established
+                brand, our experts help you move faster.
               </p>
 
-              <div className="flex flex-wrap gap-4 mb-12">
-                <button
-                  className="bg-[#F97316] text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-all cursor-pointer"
-                  onClick={onOpenModal} // Direct call karein
+              <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* What We Do Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  className="bg-[#FFFCF7] border border-slate-200/80 hover:border-[#EA6A12]/40 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(11,34,66,0.06)]"
                 >
-                  Talk To Experts →
-                </button>
+                  <div className="flex items-center gap-2.5 mb-3.5">
+                    <span className="w-8 h-8 rounded-lg bg-[#FFF2E8] flex items-center justify-center text-[#EA6A12] flex-shrink-0">
+                      <Briefcase className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <h3 className="text-[14.5px] font-bold text-[#0B2242]">What We Do</h3>
+                  </div>
+                  <ul className="space-y-2.5 text-[13px] text-[#475569]">
+                    {[
+                      "Business Registration (GST, Trademark, FSSAI)",
+                      "Website, App & E-commerce Development",
+                      "Branding & Digital Marketing",
+                      "Growth Strategy & Consulting",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 leading-snug">
+                        <span className="mt-0.5 w-4 h-4 rounded-full bg-[#FEF0E4] flex items-center justify-center flex-shrink-0">
+                          <Check className="w-2.5 h-2.5 text-[#EA6A12]" strokeWidth={3} aria-hidden="true" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
 
-                <button
-                  className="border border-white/40 text-white px-8 py-3 rounded-lg font-bold hover:bg-white hover:text-[#0a1128] transition-all cursor-pointer"
-                  onClick={onOpenModal} // Direct call karein
+                {/* Why Choose Us Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="bg-[#FFFCF7] border border-slate-200/80 hover:border-[#EA6A12]/40 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(11,34,66,0.06)]"
                 >
-                  Start Now
-                </button>
-
-                {/* <a
-                  href="/brand-connect"
-                  className="flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-lg font-bold hover:bg-white hover:text-[#0a1128] transition-all cursor-pointer group"
-                >
-                  <span className="text-lg">🏪</span>
-                  <span>Explore Buyers Directory</span>
-                  <span className="group-hover:translate-x-1 transition-transform inline-block">→</span>
-                </a> */}
+                  <div className="flex items-center gap-2.5 mb-3.5">
+                    <span className="w-8 h-8 rounded-lg bg-[#FFF2E8] flex items-center justify-center text-[#EA6A12] flex-shrink-0">
+                      <Target className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <h3 className="text-[14.5px] font-bold text-[#0B2242]">Why Choose Us?</h3>
+                  </div>
+                  <ul className="space-y-2.5 text-[13px] text-[#475569]">
+                    {[
+                      "End-to-End Solutions",
+                      "Transparent Process & Pricing",
+                      "Expert Guidance at Every Step",
+                      "Fast & Hassle-Free Delivery",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 leading-snug">
+                        <span className="mt-0.5 w-4 h-4 rounded-full bg-[#FEF0E4] flex items-center justify-center flex-shrink-0">
+                          <Check className="w-2.5 h-2.5 text-[#EA6A12]" strokeWidth={3} aria-hidden="true" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
               </div>
+            </motion.div>
 
-              <div className="flex flex-wrap gap-3">
-                {slides[activeTab].icons.map((item, i) => (
+            {/* Right Harmonized Team Visual Card with Floating Badge & Navy Pillar Dock */}
+            <motion.div
+              className="lg:col-span-6"
+              initial={{ opacity: 0, x: 24, scale: 0.98 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="relative bg-[#FFFCF7] border border-slate-200/80 rounded-3xl overflow-hidden shadow-[0_18px_50px_rgba(11,34,66,0.09)] group">
+                {/* Team Image Frame */}
+                <div className="relative bg-gradient-to-tr from-[#FFFCF7] via-[#FFFAF2] to-[#FFF4E8]">
+                  <img
+                    src="/images/home-about-team.webp?v=1"
+                    alt="Koop India business setup, tech and growth advisory team"
+                    width={899}
+                    height={743}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto max-h-[370px] sm:max-h-[410px] object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                  />
+
+                  {/* Subtle Floating Trust Pill */}
                   <motion.div
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.4 + i * 0.1 }}
-                    key={i}
-                    className="flex items-center gap-2.5 bg-white text-[#141d32] px-5 py-3 rounded-xl shadow-2xl font-bold border-b-4 border-[#F97316]"
+                    animate={{ y: [0, -5, 0] }}
+                    transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-full px-3 py-1.5 sm:px-3.5 sm:py-2 shadow-[0_8px_24px_rgba(11,34,66,0.1)] flex items-center gap-2"
                   >
-                    <span className="text-[#F97316]">{item.icon}</span>
-                    <span className="text-sm font-bold tracking-tight">
-                      {item.label}
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    <span className="text-[10.5px] sm:text-[11.5px] font-bold text-[#0B2242] whitespace-nowrap">
+                      Pan-India Advisory Team
                     </span>
                   </motion.div>
-                ))}
-              </div>
-            </motion.div>
 
-            <motion.div
-              initial={{ x: 100, opacity: 0, scale: 0.9 }}
-              animate={{ x: 0, opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="hidden md:flex justify-end items-center relative h-full"
-            >
-              <img
-                src={slides[activeTab].img}
-                alt="Service Preview"
-                className={`
-            w-[120%] max-w-none h-auto object-contain drop-shadow-2xl ml-[-10%] lg:ml-[-25%]
-            ${activeTab === 1 ? "mt-1" : "mt-0"}
-          `}
-              />
-            </motion.div>
-          </motion.section>
-        </AnimatePresence>
-
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-20">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setActiveTab(i)}
-              className={`h-1.5 rounded-full transition-all duration-500 ${activeTab === i
-                  ? "w-12 bg-[#F97316]"
-                  : "w-4 bg-white/20 hover:bg-white/40"
-                }`}
-            />
-          ))}
-        </div>
-      </div>
-      <section className="py-16 px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-[#141d32] mb-4">
-                Your Complete Business Growth Partner
-              </h2>
-              <p className="text-base md:text-lg text-gray-600 mb-4 font-medium">
-                Koop India is your one-stop solution to start, manage, and grow
-                your business with ease.
-              </p>
-              <p className="text-sm md:text-base text-gray-700 mb-6 leading-relaxed">
-                We don’t just offer services—we build businesses. From company
-                registration and legal compliance to website development and
-                digital growth, we provide everything you need under one roof.
-                Whether you're a startup or an established buyer, our
-                expert-driven solutions help you move faster and scale smarter.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div>
-                  <h4 className="font-bold text-[#141d32] mb-3 flex items-center">
-                    <span className="text-[#F97316] mr-2">💼</span> What We Do
-                  </h4>
-                  <ul className="text-sm text-gray-600 space-y-2">
-                    <li>• Business Registration (GST, Trademark, FSSAI)</li>
-                    <li>• Website & E-commerce Development</li>
-                    <li>• Buyering & Digital Marketing</li>
-                    <li>• Growth Strategy & Consulting</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="font-bold text-[#141d32] mb-3 flex items-center">
-                    <span className="text-[#F97316] mr-2">🎯</span> Why Choose
-                    Us?
-                  </h4>
-                  <ul className="text-sm text-gray-600 space-y-2">
-                    <li>• End-to-End Solutions</li>
-                    <li>• Affordable & Transparent Pricing</li>
-                    <li>• Expert Guidance at Every Step</li>
-                    <li>• Fast & Hassle-Free Process</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative">
-              <div className="bg-gradient-to-br from-[#F97316]/10 to-transparent rounded-2xl">
-                <div className="relative">
-                  <img
-                    src="/about-image1.jpeg"
-                    alt="Koop India Business Growth"
-                    className="rounded-xl shadow-2xl w-full h-auto object-cover"
+                  {/* Soft bottom transition into navy dock */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0B2242]/55 to-transparent"
                   />
                 </div>
+
+                {/* Embedded Midnight-Navy Service Pillars + CTA Dock */}
+                <div className="bg-[#0B2242] text-white px-4 sm:px-5 pt-4 pb-5 space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      {
+                        label: "Business Setup",
+                        href: "/documentation-compliance/company-registration-services",
+                        Icon: FileCheck2,
+                      },
+                      {
+                        label: "Web, App & CRM",
+                        href: "/website-development",
+                        Icon: Code2,
+                      },
+                      {
+                        label: "Digital Marketing",
+                        href: "/seo-services",
+                        Icon: TrendingUp,
+                      },
+                      {
+                        label: "Consulting",
+                        href: "/startup-consulting/business",
+                        Icon: Compass,
+                      },
+                    ].map(({ label, href, Icon }) => (
+                      <Link
+                        key={label}
+                        href={href}
+                        className="group/chip flex flex-col items-center text-center gap-1.5 rounded-xl bg-white/[0.06] hover:bg-[#EA6A12]/20 border border-white/10 hover:border-[#EA6A12]/50 px-2 py-2.5 transition-all duration-200"
+                      >
+                        <Icon
+                          className="w-4 h-4 text-[#F97316] transition-transform duration-200 group-hover/chip:-translate-y-0.5"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        <span className="text-[10.5px] font-semibold text-blue-50/90 group-hover/chip:text-white leading-tight">
+                          {label}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[13.5px] font-bold text-white leading-snug">
+                        Let&apos;s build your success story.
+                      </p>
+                      <p className="text-[11.5px] text-slate-300/80 mt-0.5">
+                        One team for compliance, tech &amp; growth.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onOpenModal}
+                      className="inline-flex items-center justify-center gap-2 bg-[#EA6A12] hover:bg-[#d85c08] text-white font-bold text-[12.5px] px-5 py-2.5 rounded-lg transition-all duration-200 whitespace-nowrap flex-shrink-0 cursor-pointer hover:-translate-y-0.5 shadow-md shadow-orange-500/20"
+                    >
+                      <span>Get Started</span>
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
